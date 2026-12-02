@@ -6305,6 +6305,213 @@ static const SnapshotGroupSpec SNAPSHOT_GROUP_SPECS[] = {
 };
 static constexpr size_t SNAPSHOT_GROUP_SPEC_COUNT = sizeof(SNAPSHOT_GROUP_SPECS) / sizeof(SNAPSHOT_GROUP_SPECS[0]);
 
+// A successful response distinguishes 0, expired (age only), and unseen (both null).
+static void writeTelemetrySignal(JsonWriterArduino &json, const char *key,
+                                 int32_t value, uint8_t decimals, uint32_t ageMs,
+                                 uint32_t freshnessMs, bool valid = true) {
+  const bool seen = valid && ageMs != UINT32_MAX;
+  json.beginObject(key);
+  if (seen && ageMs <= freshnessMs) json.fixed("value", value, decimals);
+  else json.raw("value", "null");
+  if (seen) json.u32("ageMs", ageMs);
+  else json.raw("ageMs", "null");
+  json.endObject();
+}
+
+struct TelemetryDisplayValue {
+  double value;
+  uint32_t age;
+  bool live;
+};
+
+static TelemetryDisplayValue telemetryDisplayValue(const TelemetrySnapshot &snapshot,
+                                                    TelemetryFieldId id) {
+  const auto &reading = snapshot.fields[id];
+  if (!reading.valid) return {0, UINT32_MAX, false};
+  const uint32_t age = snapshot.now - reading.stamp;
+  const double value = telemetryValuePure(id, reading.raw);
+  if (!telemetryValueInRangePure(TELEMETRY_FIELDS[id], value)) return {0, UINT32_MAX, false};
+  return {value, age, age <= reading.freshnessMs};
+}
+
+static void writeTelemetryDisplayValue(JsonWriterArduino &json, const char *name,
+                                       TelemetryDisplayValue sample, uint8_t decimals) {
+  json.beginObject(name);
+  if (sample.live) {
+    char number[32];
+    snprintf(number, sizeof(number), "%.*f", int(decimals), sample.value);
+    json.raw("value", number);
+  } else {
+    json.raw("value", "null");
+  }
+  if (sample.age != UINT32_MAX) json.u32("ageMs", sample.age);
+  else json.raw("ageMs", "null");
+  json.endObject();
+}
+
+template <size_t N, typename Calculate>
+static void writeDerivedTelemetry(JsonWriterArduino &json, const TelemetrySnapshot &snapshot,
+                                  const char *key, uint8_t decimals, bool sameFrame,
+                                  const TelemetryFieldId (&ids)[N], Calculate calculate) {
+  TelemetryDisplayValue result{0, 0, true};
+  double values[N];
+  for (size_t i = 0; i < N; ++i) {
+    const auto sample = telemetryDisplayValue(snapshot, ids[i]);
+    const bool aligned = !sameFrame || i == 0 || sample.age == result.age;
+    result.live = result.live && sample.live && aligned;
+    if (sample.age > result.age) result.age = sample.age;
+    values[i] = sample.value;
+  }
+  if (result.live) result.value = calculate(values);
+  writeTelemetryDisplayValue(json, key, result, decimals);
+}
+
+static bool telemetryCellLive(const TelemetrySnapshot &snapshot, uint8_t cell) {
+  const uint32_t stamp = snapshot.cellStamps[cell / TELEMETRY_CELL_SLOTS];
+  return snapshot.cells[cell] && snapshot.now - stamp <= TELEMETRY_CELL_FRAME.freshnessMs;
+}
+
+static void writeExtendedTelemetry(JsonWriterArduino &json, const TelemetrySnapshot &snapshot) {
+  for (uint16_t i = 0; i < TF_COUNT; ++i) {
+    const auto &field = TELEMETRY_FIELDS[i];
+    if (!field.hidden) writeTelemetryDisplayValue(json, field.name, telemetryDisplayValue(snapshot, TelemetryFieldId(i)), field.decimals);
+  }
+  uint32_t sum = 0;
+  uint8_t count = 0;
+  uint32_t oldest = 0;
+  for (uint8_t cell = 0; cell < snapshot.cellSpan; ++cell) {
+    if (!telemetryCellLive(snapshot, cell)) continue;
+    const uint32_t age = snapshot.now - snapshot.cellStamps[cell / TELEMETRY_CELL_SLOTS];
+    if (age > oldest) oldest = age;
+    sum += snapshot.cells[cell];
+    ++count;
+  }
+  writeTelemetryDisplayValue(json, "brickAverage", {count ? sum * 0.0001 / count : 0.0,
+                             count ? oldest : UINT32_MAX, count != 0}, 4);
+  const uint32_t pageAge = snapshot.latestCellPageSeen
+      ? snapshot.now - snapshot.latestCellPageStamp : UINT32_MAX;
+  writeTelemetrySignal(json, "lastCellPage", snapshot.latestCellPage, 0,
+                       pageAge, TELEMETRY_CELL_FRAME.freshnessMs);
+  writeDerivedTelemetry(json, snapshot, "brickDelta", 0, true,
+                        {TF_BMS_brickVoltageMax, TF_BMS_brickVoltageMin},
+                        [](const double *v) { return (v[0] - v[1]) * 1000; });
+  writeDerivedTelemetry(json, snapshot, "cacDelta", 1, true,
+                        {TF_BMS_cacMax, TF_BMS_cacMin},
+                        [](const double *v) { return v[0] - v[1]; });
+  writeDerivedTelemetry(json, snapshot, "usableRemaining", 2, false,
+                        {TF_BMS_nominalEnergyRemaining, TF_BMS_energyBuffer},
+                        [](const double *v) { return v[0] > v[1] ? v[0] - v[1] : 0; });
+  writeDerivedTelemetry(json, snapshot, "batteryBusPower", 2, true,
+                        {TF_BMS_dcLinkVoltage, TF_BMS_packCurrent},
+                        [](const double *v) { return v[0] * v[1] / 1000; });
+  writeDerivedTelemetry(json, snapshot, "dcChargePower", 2, true,
+                        {TF_CP_evseOutputDcVoltage, TF_CP_evseOutputDcCurrent},
+                        [](const double *v) { return v[0] * v[1] / 1000; });
+  writeDerivedTelemetry(json, snapshot, "dcdcPower", 1, true,
+                        {TF_PCS_dcdcLvBusVolt, TF_PCS_dcdcLvOutputCurrent},
+                        [](const double *v) { return v[0] * v[1]; });
+  writeDerivedTelemetry(json, snapshot, "ptcLeftPower", 1, true,
+                        {TF_PTC_voltageHV, TF_PTC_leftCurrentHV},
+                        [](const double *v) { return v[0] * v[1]; });
+  writeDerivedTelemetry(json, snapshot, "ptcRightPower", 1, true,
+                        {TF_PTC_voltageHV, TF_PTC_rightCurrentHV},
+                        [](const double *v) { return v[0] * v[1]; });
+  writeDerivedTelemetry(json, snapshot, "ptcTotalPower", 1, true,
+                        {TF_PTC_voltageHV, TF_PTC_leftCurrentHV, TF_PTC_rightCurrentHV},
+                        [](const double *v) { return v[0] * (v[1] + v[2]); });
+}
+
+static void writeTelemetryCells(JsonWriterArduino &json, const TelemetrySnapshot &snapshot) {
+  String voltages;
+  voltages.reserve(2 + snapshot.cellSpan * 7);
+  voltages += '[';
+  for (uint8_t cell = 0; cell < snapshot.cellSpan; ++cell) {
+    if (cell) voltages += ',';
+    char number[16];
+    if (telemetryCellLive(snapshot, cell) && formatFixedPure(snapshot.cells[cell], 4, number, sizeof(number))) voltages += number;
+    else voltages += "null";
+  }
+  voltages += ']';
+  json.raw("cells", voltages);
+}
+
+static void httpTelemetry() {
+  // Only the synchronous web task uses this copy; keep it off its 8 KiB stack.
+  static TelemetrySnapshot additional;
+  telemetrySnapshot(additional);
+  PreheatRuntimeSnapshot thermal{};
+  preheatRuntimeSnapshot(millis(), thermal);
+
+  portENTER_CRITICAL(&nagCtxMux);
+  const bool speedValid = nagCtx.vehicleSpeedValid;
+  const uint16_t speedRaw = nagCtx.vehicleSpeedRaw;
+  const uint32_t speedStamp = nagCtx.lastVehicleSpeedMs;
+  const int16_t steering = nagCtx.steeringAngleDeciDeg;
+  const uint32_t steeringStamp = nagCtx.lastSteeringMs;
+  const uint32_t motionNow = millis();
+  portEXIT_CRITICAL(&nagCtxMux);
+
+  // Thermal display windows mirror the preheat panel.
+  static constexpr uint32_t THERMAL_FAST_MS = 5000u;
+  static constexpr uint32_t THERMAL_SLOW_MS = 15000u;
+  String body;
+  body.reserve(7200);
+  JsonWriterArduino json(body);
+  json.beginObject("signals");
+  writeTelemetrySignal(json, "speed", nagPartySpeedKphX100Pure(speedRaw), 2,
+                       preheatAgeMs(motionNow, speedStamp), NAG_SPEED_FRESH_MS, speedValid);
+  writeTelemetrySignal(json, "steering", steering, 1,
+                       preheatAgeMs(motionNow, steeringStamp), NAG_SPEED_FRESH_MS);
+  writeTelemetrySignal(json, "packMin", thermal.packTempMinCx10, 1,
+                       thermal.packAgeMs, PREHEAT_PACK_FRESH_MS, thermal.packSeen);
+  writeTelemetrySignal(json, "packAvg", thermal.packAvgCx10, 1,
+                       thermal.avgAgeMs, PREHEAT_PACK_FRESH_MS, thermal.avgSeen);
+  writeTelemetrySignal(json, "packMax", thermal.packTempMaxCx10, 1,
+                       thermal.packAgeMs, PREHEAT_PACK_FRESH_MS, thermal.packSeen);
+  writeTelemetrySignal(json, "ambient", thermal.ambientCx10, 1,
+                       thermal.ambientAgeMs, THERMAL_SLOW_MS, thermal.ambientSeen);
+  writeTelemetrySignal(json, "batteryInlet", thermal.thBatInletCx10, 1,
+                       thermal.thInletsAgeMs, THERMAL_SLOW_MS);
+  writeTelemetrySignal(json, "powertrainInlet", thermal.thPtInletCx10, 1,
+                       thermal.thInletsAgeMs, THERMAL_SLOW_MS);
+  writeTelemetrySignal(json, "batteryFlow", thermal.thFlowBatLpmX10, 1,
+                       thermal.thFlowsAgeMs, THERMAL_FAST_MS);
+  writeTelemetrySignal(json, "powertrainFlow", thermal.thFlowPtLpmX10, 1,
+                       thermal.thFlowsAgeMs, THERMAL_FAST_MS);
+  writeTelemetrySignal(json, "batteryPump", thermal.thPumpBatRpm, 0,
+                       thermal.thVitalsAgeMs, THERMAL_FAST_MS);
+  writeTelemetrySignal(json, "powertrainPump", thermal.thPumpPtRpm, 0,
+                       thermal.thVitalsAgeMs, THERMAL_FAST_MS);
+  writeTelemetrySignal(json, "radiatorFan", thermal.thFanRpm, 0,
+                       thermal.thVitalsAgeMs, THERMAL_FAST_MS);
+  writeTelemetrySignal(json, "frontStator", thermal.thInvFrontC, 0,
+                       thermal.thInvFrontAgeMs, THERMAL_SLOW_MS);
+  writeTelemetrySignal(json, "rearStator", thermal.thInvRearC, 0,
+                       thermal.thInvRearAgeMs, THERMAL_SLOW_MS);
+  writeTelemetrySignal(json, "frontStatorHeat", thermal.statorFrontKwx100, 2,
+                       thermal.statorFrontAgeMs, PREHEAT_STATOR_PAIR_FRESH_MS, thermal.statorFrontSeen);
+  writeTelemetrySignal(json, "rearStatorHeat", thermal.statorRearKwx100, 2,
+                       thermal.statorRearAgeMs, PREHEAT_STATOR_PAIR_FRESH_MS, thermal.statorRearSeen);
+  writeTelemetrySignal(json, "bmsHeatLimit", thermal.heatKwx100, 2,
+                       thermal.heatAgeMs, THERMAL_FAST_MS, thermal.heatSeen);
+  writeTelemetrySignal(json, "heatPumpRequest", thermal.hpPowerW, 0,
+                       thermal.hpPowerAgeMs, PREHEAT_HP_POWER_FRESH_MS, thermal.hpPowerSeen);
+  writeTelemetrySignal(json, "dcdcTemp", thermal.thDcdcCx10, 1,
+                       thermal.thPcsAgeMs, THERMAL_SLOW_MS);
+  writeTelemetrySignal(json, "chargerTemp", thermal.thChargerCx10, 1,
+                       thermal.thPcsAgeMs, THERMAL_SLOW_MS);
+  writeTelemetrySignal(json, "apTemp", thermal.thApC, 0,
+                       thermal.thApAgeMs, THERMAL_SLOW_MS);
+  writeTelemetrySignal(json, "infotainmentTemp", thermal.thInfoC, 0,
+                       thermal.thInfoAgeMs, THERMAL_SLOW_MS);
+  writeExtendedTelemetry(json, additional);
+  json.endObject();
+  writeTelemetryCells(json, additional);
+  json.finish();
+  server.sendHeader("Cache-Control", "no-store");
+  server.send(200, "application/json", body);
+}
+
 static void httpSnapshot() {
   String groups;
   groups.reserve(80);
@@ -6599,6 +6806,7 @@ static void webTask(void *arg) {
     server.on("/api/fsd/stats", HTTP_GET, httpFsdSettingsStats);
     server.on("/api/fsd/update", HTTP_POST, httpFsdSettingsUpdate);
     server.on("/api/snapshot", HTTP_GET, httpSnapshot);
+    server.on("/api/telemetry", HTTP_GET, httpTelemetry);
     if (activeProfileNagSupported()) {
       server.on("/api/nag/config", HTTP_GET, httpNagConfig);
       server.on("/api/nag/stats", HTTP_GET, httpNagStats);

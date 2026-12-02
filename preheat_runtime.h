@@ -263,6 +263,7 @@ struct PreheatRuntimeSnapshot {
   // the reason in the status chip and paints nothing else.
   uint8_t autoOffReason;
   bool packSeen;
+  uint32_t packAgeMs;
   int16_t packTempMinCx10;
   int16_t packTempMaxCx10;
   // The car's own pack average (0x332 mux 0 BMS_thermistorTAvg): what the auto-off
@@ -608,6 +609,7 @@ static inline void preheatRuntimeSnapshot(uint32_t now,
   out.energyCacheValid = preheatEnergyCacheValid;
   out.autoOffReason = preheatAutoOffReason;
   out.packSeen = preheatPackValid;
+  out.packAgeMs = preheatAgeMs(now, preheatPackMs);
   out.packTempMinCx10 = preheatPackMinCx10;
   out.packTempMaxCx10 = preheatPackMaxCx10;
   out.avgSeen = preheatAvgValid;

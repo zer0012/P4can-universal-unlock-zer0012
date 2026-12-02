@@ -113,6 +113,7 @@ static void invalidateCanTxStateInternal(uint8_t invalidatedBusMask) {
   continuousApResetForEpoch(barrierLocked ? canTxBarrierState.epoch : 0u);
   driverWindowLabResetRuntimeUnderTxBarrier();
   preheatRuntimeResetUnderTxBarrier();
+  telemetryInvalidate();
   summonHeartbeatOverrideResetUnderTxBarrier();
 
   // These transient feature requests are inexpensive to restart and are cleared
@@ -376,6 +377,7 @@ static void p4CanDrainExtra() {
     gearHintDisplayObserveRaw(frame.bus,frame.can_id&0x1fffffffUL,frame.can_dlc,(frame.can_id&0x80000000UL)!=0,(frame.can_id&0x40000000UL)!=0,frame.data);
     if ((frame.can_id & 0xc0000000UL) != 0) continue;
     preheatRuntimeIngestPhysical(frame.bus, frame.can_id, frame.can_dlc, frame.data);
+    telemetryObserve(frame.bus, frame.can_id, frame.can_dlc, frame.data, millis());
     const uint32_t fsdEpoch=canTxEpochSnapshot(), fsdMs=(uint32_t)millis();
     lightingObserve(frame.bus,frame.can_id,frame.can_dlc,frame.data,fsdEpoch,fsdMs);
     fsdSettingsObserve(frame.bus,frame.can_id,frame.can_dlc,frame.data,fsdEpoch,fsdMs);
@@ -513,8 +515,10 @@ static void canTaskNativeA(void* arg) {
       lastCanAFrameMs = frameNow;
       nativeARxCount++;
       canRxObserve(CAN_RX_BUS_PARTY, frameNow);
-      if ((rxf.can_id & 0xc0000000UL) == 0)
+      if ((rxf.can_id & 0xc0000000UL) == 0) {
         preheatRuntimeIngestPhysical(rxf.bus, rxf.can_id, rxf.can_dlc, rxf.data);
+        telemetryObserve(rxf.bus, rxf.can_id, rxf.can_dlc, rxf.data, prefetchedRxMs[bi]);
+      }
       if((rxf.can_id&0xc0000000UL)==0){
         lightingObserve(rxf.bus,rxf.can_id,rxf.can_dlc,rxf.data,countryRxEpoch,prefetchedRxMs[bi]);
         fsdSettingsObserve(rxf.bus,rxf.can_id,rxf.can_dlc,rxf.data,countryRxEpoch,prefetchedRxMs[bi]);

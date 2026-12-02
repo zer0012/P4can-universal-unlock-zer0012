@@ -94,6 +94,7 @@
 #include "automatic_shift/gear_shift_runtime.h"
 #include "continuous_ap_runtime.h"
 #include "preheat_runtime.h"
+#include "telemetry_runtime.h"
 #include "lighting/lighting_runtime.h"
 #include "web_api.h"
 #include "can_runtime.h"

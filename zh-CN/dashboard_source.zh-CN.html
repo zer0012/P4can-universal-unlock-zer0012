@@ -688,6 +688,57 @@ body.p4-2027 #preheatRaw .listkey{overflow-wrap:anywhere}
  body.p4-2027 #preheatRaw .value{display:block;width:100%;text-align:left}
 }
 </style>
+<style>
+.telemetryDetails{margin-top:17px}
+.telemetryDetails summary{cursor:pointer;padding:11px 12px;font-size:14px;font-weight:650}
+.telemetryDetails[open] summary{border-bottom:1px solid var(--line)}
+.telemetryDetails dl{margin:0}
+.telemetryCellsMeta{margin:8px 12px;color:var(--muted);font-size:11px}
+.telemetryCellGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:1px;background:var(--line);padding-top:1px}
+.telemetryBrick{display:flex;flex-direction:column;align-items:center;padding:7px 3px;background:var(--card);font-variant-numeric:tabular-nums;font-size:12px}
+.telemetryBrick small{font-size:10px;color:var(--muted)}
+.telemetryCellLegend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:0 12px 8px;color:var(--muted);font-size:11px}
+.telemetryCellLegend span[data-deviation]{padding:2px 6px;border-radius:4px;white-space:nowrap}
+.telemetryDetails{--brick-saturation:72%;--brick-lightness:83%}
+:root[data-theme="dark"] .telemetryDetails{--brick-saturation:62%;--brick-lightness:24%}
+.telemetryBrick[data-deviation],.telemetryCellLegend span[data-deviation]{background:hsl(var(--brick-hue) var(--brick-saturation) var(--brick-lightness));color:var(--ink)}
+.telemetryBrick[data-deviation] small{color:inherit}
+.telemetryModules{padding:12px}
+.telemetryModules h2{margin:0;font-size:14px}
+.telemetryModuleControls{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;max-width:540px;margin-top:8px}
+.telemetryModuleControls label{font-size:12px;font-weight:600}
+.telemetryModuleControls select{width:100%;min-width:0;min-height:36px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surf);color:var(--ink);font:inherit;font-size:12px}
+.telemetryModules .telemetryModuleProfile{margin:0 0 4px;color:var(--ink);overflow-wrap:anywhere}
+.telemetryModules p{margin:5px 0 8px;color:var(--muted);font-size:11px}
+.telemetryModuleTable{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.telemetryModuleTable:not([hidden]){display:table}
+.telemetryModuleTable :is(th,td){padding:6px 3px;text-align:right;border-bottom:1px solid var(--line)}
+.telemetryModuleTable tr>:first-child{text-align:left}
+.telemetryModuleTable thead{color:var(--muted);font-size:11px}
+.telemetryModuleTable small{display:block;color:var(--muted);font-size:10px;font-weight:400}
+.telemetryModuleTable tbody tr:last-child>*{border-bottom:0}
+.telemetryHeading{margin:0 0 7px;font-size:30px;font-weight:500;line-height:1.1}
+.telemetryIntro,.telemetryStatus,.telemetryCatalogNote{font-size:12px;color:var(--muted);line-height:1.5}
+.telemetryIntro,.telemetryStatus{margin:0 0 6px}
+.telemetryGroup{margin-top:17px}
+.telemetryGroup h2,.telemetryCatalog h3{margin:0 0 6px 2px;font-size:14px;font-weight:650}
+.telemetryGroup dl{margin:0}
+.telemetryRow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:9px 12px;font-size:13px;min-height:45px}
+.telemetryRow+.telemetryRow{border-top:1px solid var(--line)}
+.telemetryRow dt,.telemetryRow dd{min-width:0;margin:0;overflow-wrap:anywhere}
+.telemetryRow dd{text-align:right}
+.telemetrySource,.telemetryState{display:block;font-size:10px;color:var(--muted);line-height:1.4}
+.telemetryReading{font-variant-numeric:tabular-nums;font-weight:650;white-space:nowrap}
+.telemetryRow[data-state="live"] .telemetryState{color:var(--green)}
+.telemetryCatalog{margin-top:17px;padding:12px}
+.telemetryCatalog summary{cursor:pointer;font-size:14px;font-weight:650}
+.telemetryCatalogNote{margin:9px 0}
+.telemetryCatalog section+section{margin-top:13px}
+.telemetryCatalog ul{list-style:none;padding:0;margin:0;font-size:12px;line-height:1.45}
+.telemetryCatalog li{padding:5px 2px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.bottomnav,.bottomnav.labHidden,.bottomnav.devicesHidden,.bottomnav.labHidden.devicesHidden{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+@media(max-width:360px){.telemetryRow{gap:6px;padding-inline:9px}.telemetrySource,.telemetryState{font-size:10px}}
+</style>
 </head>
 <body class="p4-2027" data-ap="STANDBY">
 <section aria-label="Vehicle profile setup" class="setupShell" id="vehicleSetup">
@@ -746,6 +797,710 @@ body.p4-2027 #preheatRaw .listkey{overflow-wrap:anywhere}
 <section class="card homeCanCard" id="homeCanCard"><div class="homeCanColumns"><div class="homeBus"><div class="homeBusName" data-role="BODY" id="homeCan1Name">CAN 1<span class="homeBusRole">车身</span></div><div class="badge" id="can1Badge">—</div><div class="homeBusVal" id="can1Traffic">等待中</div></div><div class="homeBus"><div class="homeBusName" data-role="CHASSIS" id="homeCan2Name">CAN 2<span class="homeBusRole">底盘</span></div><div class="badge" id="can2Badge">—</div><div class="homeBusVal" id="can2Traffic">等待中</div></div><div class="homeBus"><div class="homeBusName" data-role="PARTY" id="homeCan3Name">CAN 3<span class="homeBusRole">PARTY</span></div><div class="badge" id="can3Badge">—</div><div class="homeBusVal" id="can3Traffic">等待中</div></div></div><details id="homeCanDetails"><summary>详情<span class="chev">›</span></summary><div class="body"><div class="r"><span class="rk2">CAN 1 · <span data-can-role="1">车身</span></span><span id="can1Age">尚无报文</span></div><div class="r"><span class="rk2">CAN 2 · <span data-can-role="2">底盘</span></span><span id="can2Age">尚无报文</span></div><div class="r"><span class="rk2">CAN 3 · <span data-can-role="3">PARTY</span></span><span id="can3Age">尚无报文</span></div></div><div class="softNote">“已连接”表示仪表盘连接正常；“运行中”表示 CAN 控制器已启动；“实时”表示近期收到过报文。TX OK 仅统计驱动队列接受的报文，不代表报文已在线路上传输完成或已被 ECU 接受。</div></details></section>
 
 </div>
+</main>
+<main class="page" data-page="telemetry" aria-labelledby="telemetryTitle" data-cell-coverage="个单体有有效电压"
+ data-waiting="等待 CAN 采样"
+ data-connected="正在接收遥测数据"
+ data-failed="遥测接口不可用"
+ data-live="实时"
+ data-missing="未收到"
+ data-expired="已过期">
+<h1 class="telemetryHeading" id="telemetryTitle">车辆遥测</h1>
+<p class="telemetryIntro">只读 CAN 数据 · 扩展解码适用于帧布局兼容的 Model 3 / Y</p>
+<p class="telemetryStatus" id="telemetryStatus" role="status" aria-live="polite">等待 CAN 采样</p>
+<section class="telemetryGroup">
+<h2>行驶</h2>
+<dl class="card">
+<div class="telemetryRow" data-signal="speed" data-unit="km/h" data-decimals="2">
+ <dt>车速<span class="telemetrySource">0x257</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="steering" data-unit="°" data-decimals="1">
+ <dt>方向盘转角<span class="telemetrySource">配置的 CAN ID</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+</dl>
+</section>
+<section class="telemetryGroup">
+<h2>电池温度</h2>
+<dl class="card">
+<div class="telemetryRow" data-signal="packMin" data-unit="°C" data-decimals="1">
+ <dt>最低电芯温度<span class="telemetrySource">0x332 · mux 0</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="packAvg" data-unit="°C" data-decimals="1">
+ <dt>平均电芯温度<span class="telemetrySource">0x332 · mux 0</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="packMax" data-unit="°C" data-decimals="1">
+ <dt>最高电芯温度<span class="telemetrySource">0x332 · mux 0</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+</dl>
+</section>
+<section class="telemetryGroup">
+<h2>冷却回路</h2>
+<dl class="card">
+<div class="telemetryRow" data-signal="ambient" data-unit="°C" data-decimals="1">
+ <dt>外界温度<span class="telemetrySource">0x321</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="batteryInlet" data-unit="°C" data-decimals="1">
+ <dt>电池冷却液入口温度<span class="telemetrySource">0x321</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="powertrainInlet" data-unit="°C" data-decimals="1">
+ <dt>动力总成冷却液入口温度<span class="telemetrySource">0x321</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="batteryFlow" data-unit="L/min" data-decimals="1">
+ <dt>电池冷却液流量<span class="telemetrySource">0x241</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="powertrainFlow" data-unit="L/min" data-decimals="1">
+ <dt>动力总成冷却液流量<span class="telemetrySource">0x241</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="batteryPump" data-unit="RPM" data-decimals="0">
+ <dt>电池水泵转速<span class="telemetrySource">0x201 · mux 0</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="powertrainPump" data-unit="RPM" data-decimals="0">
+ <dt>动力总成水泵转速<span class="telemetrySource">0x201 · mux 0</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="radiatorFan" data-unit="RPM" data-decimals="0">
+ <dt>散热器风扇转速<span class="telemetrySource">0x201 · mux 0</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+</dl>
+</section>
+<section class="telemetryGroup">
+<h2>电驱与加热</h2>
+<dl class="card">
+<div class="telemetryRow" data-signal="frontStator" data-unit="°C" data-decimals="0">
+ <dt>前电机定子温度<span class="telemetrySource">0x376 · mux 0</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="rearStator" data-unit="°C" data-decimals="0">
+ <dt>后电机定子温度<span class="telemetrySource">0x315 · mux 0</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="frontStatorHeat" data-unit="kW" data-decimals="2">
+ <dt>前电机定子加热功率<span class="telemetrySource">0x2E5</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="rearStatorHeat" data-unit="kW" data-decimals="2">
+ <dt>后电机定子加热功率<span class="telemetrySource">0x266</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="bmsHeatLimit" data-unit="kW" data-decimals="2">
+ <dt>驻车加热功率上限（BMS）<span class="telemetrySource">0x252</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="heatPumpRequest" data-unit="W" data-decimals="0">
+ <dt>热泵电池加热请求<span class="telemetrySource">0x3A1 · mux 1</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+</dl>
+</section>
+<section class="telemetryGroup">
+<h2>电子设备温度</h2>
+<dl class="card">
+<div class="telemetryRow" data-signal="dcdcTemp" data-unit="°C" data-decimals="1">
+ <dt>DC–DC 转换器温度<span class="telemetrySource">0x2A4</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="chargerTemp" data-unit="°C" data-decimals="1">
+ <dt>车载充电机温度<span class="telemetrySource">0x2A4</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="apTemp" data-unit="°C" data-decimals="0">
+ <dt>Autopilot 电脑温度<span class="telemetrySource">0x3FC</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="infotainmentTemp" data-unit="°C" data-decimals="0">
+ <dt>车机 CPU 温度<span class="telemetrySource">0x353</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+</dl>
+</section>
+<details class="card telemetryDetails" open>
+<summary>电池电压与电流</summary>
+<dl>
+<div class="telemetryRow" data-signal="BMS_dcLinkVoltage" data-unit="V" data-decimals="2">
+ <dt>直流母线电压<span class="telemetrySource">0x132 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_packVoltage" data-unit="V" data-decimals="2">
+ <dt>电池侧总电压<span class="telemetrySource">0x372 · mux 13 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_packCurrent" data-unit="A" data-decimals="1">
+ <dt>电池包电流（DBC 符号）<span class="telemetrySource">0x132 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_minBusVoltage" data-unit="V" data-decimals="2">
+ <dt>母线电压下限<span class="telemetrySource">0x2D2 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_maxBusVoltage" data-unit="V" data-decimals="2">
+ <dt>母线电压上限<span class="telemetrySource">0x2D2 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_maxChargeCurrent" data-unit="A" data-decimals="1">
+ <dt>最大充电电流<span class="telemetrySource">0x2D2 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_maxDischargeCurrent" data-unit="A" data-decimals="2">
+ <dt>最大放电电流<span class="telemetrySource">0x2D2 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_brickVoltageMin" data-unit="V" data-decimals="3">
+ <dt>最低单体电压<span class="telemetrySource">0x332 · mux 1 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_brickVoltageMax" data-unit="V" data-decimals="3">
+ <dt>最高单体电压<span class="telemetrySource">0x332 · mux 1 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_brickNumVoltageMin" data-unit="" data-decimals="0">
+ <dt>最低电压电芯组 ID<span class="telemetrySource">0x332 · mux 1 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_brickNumVoltageMax" data-unit="" data-decimals="0">
+ <dt>最高电压电芯组 ID<span class="telemetrySource">0x332 · mux 1 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="brickDelta" data-unit="mV" data-decimals="0">
+ <dt>单体电压差<span class="telemetrySource">0x332 · 计算值</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="lastCellPage" data-unit="" data-decimals="0">
+ <dt>最新有效电芯组（从 0 起）<span class="telemetrySource">0x401 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="brickAverage" data-unit="V" data-decimals="4">
+ <dt>可用单体平均电压<span class="telemetrySource">0x401 · 计算值</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+</dl>
+</details>
+<details class="card telemetryDetails">
+<summary>单体电压明细 · 0x401</summary>
+<p id="telemetryCellMeta" class="telemetryCellsMeta">未收到</p>
+<p class="telemetryCellLegend">与有效单体均值的压差
+ <span data-deviation style="--brick-hue:130">0 mV</span>
+ <span data-deviation style="--brick-hue:52">10 mV</span>
+ <span data-deviation style="--brick-hue:0">≥ 30 mV</span>
+</p>
+<div id="telemetryCellGrid" class="telemetryCellGrid" data-deviation-label="与均值相差"></div>
+</details>
+<section class="card telemetryModules" aria-labelledby="telemetryModuleTitle">
+ <h2 id="telemetryModuleTitle">模组电压压差</h2>
+ <div class="telemetryModuleControls">
+  <label for="telemetryModuleLayout">电池包分组</label>
+  <select id="telemetryModuleLayout" aria-describedby="telemetryModuleProfile telemetryModuleNote">
+   <option value="106-lfp" data-sizes="25,28,28,25" data-vehicle="早期 Model Y 标续 · 约 55 kWh（60 kWh 级）">25 + 28 + 28 + 25 · 早期 Model Y 标续 · 约 55 kWh（60 kWh 级）</option>
+   <option value="108-lfp" data-sizes="26,28,28,26" data-vehicle="部分 Model Y 后驱 · CATL LFP 60／62.5 kWh">26 + 28 + 28 + 26 · 部分 Model Y 后驱 · CATL LFP 60／62.5 kWh</option>
+   <option value="96-lr" data-sizes="23,25,25,23" data-vehicle="Model 3 长续航版（2019 款起）及高性能版／Model Y 长续航版及高性能版 · 96 串 2170 电池包" selected>23 + 25 + 25 + 23 · Model 3 长续航版（2019 款起）及高性能版／Model Y 长续航版及高性能版 · 96 串 2170 电池包</option>
+   <option value="96-sr" data-sizes="24,24,24,24" data-vehicle="2019 Model 3 标续升级版（SR+）· 2170 电池包">24 + 24 + 24 + 24 · 2019 Model 3 标续升级版（SR+）· 2170 电池包</option>
+  </select>
+  <p class="telemetryModuleProfile" id="telemetryModuleProfile">Model 3 长续航版（2019 款起）及高性能版／Model Y 长续航版及高性能版 · 96 串 2170 电池包</p>
+ </div>
+ <p id="telemetryModuleNote" data-layout="压差为组内有效电芯的最高电压减最低电压。车型标注供参考，请按实际电池包选择。" data-unsupported="收到的最高编号为 #{seen}，超出所选分组的 #{limit}。请选择对应电池包的分组。">压差为组内有效电芯的最高电压减最低电压。车型标注供参考，请按实际电池包选择。</p>
+ <table id="telemetryModuleTable" class="telemetryModuleTable" aria-labelledby="telemetryModuleTitle" aria-describedby="telemetryModuleNote">
+  <thead><tr><th scope="col">模组</th><th scope="col">有效</th><th scope="col">最低 (V)</th><th scope="col">最高 (V)</th><th scope="col">压差 (mV)</th></tr></thead>
+  <tbody>
+  <tr><th scope="row">模组 1<small>#1–23</small></th><td>0 / 23</td><td>—</td><td>—</td><td>—</td></tr>
+  <tr><th scope="row">模组 2<small>#24–48</small></th><td>0 / 25</td><td>—</td><td>—</td><td>—</td></tr>
+  <tr><th scope="row">模组 3<small>#49–73</small></th><td>0 / 25</td><td>—</td><td>—</td><td>—</td></tr>
+  <tr><th scope="row">模组 4<small>#74–96</small></th><td>0 / 23</td><td>—</td><td>—</td><td>—</td></tr>
+  </tbody>
+ </table>
+</section>
+<details class="card telemetryDetails">
+<summary>荷电状态与容量</summary>
+<dl>
+<div class="telemetryRow" data-signal="BMS_socUI" data-unit="%" data-decimals="1">
+ <dt>BMS 仪表电量<span class="telemetrySource">0x292 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_socMin" data-unit="%" data-decimals="1">
+ <dt>最低电芯 SOC<span class="telemetrySource">0x292 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_socMax" data-unit="%" data-decimals="1">
+ <dt>最高电芯 SOC<span class="telemetrySource">0x292 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_socAvg" data-unit="%" data-decimals="1">
+ <dt>平均电芯 SOC<span class="telemetrySource">0x292 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_userFacingSoe" data-unit="%" data-decimals="2">
+ <dt>面向用户的能量百分比<span class="telemetrySource">0x352 · mux 2 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_sohEnergyPercent" data-unit="%" data-decimals="1">
+ <dt>BMS 电池能量健康度<span class="telemetrySource">0x492 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_cacMin" data-unit="Ah" data-decimals="1">
+ <dt>最低单体容量<span class="telemetrySource">0x3B2 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_cacAvg" data-unit="Ah" data-decimals="1">
+ <dt>平均单体容量<span class="telemetrySource">0x3B2 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_cacMax" data-unit="Ah" data-decimals="1">
+ <dt>最高单体容量<span class="telemetrySource">0x3B2 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_cacMinBrickId" data-unit="" data-decimals="0">
+ <dt>最低容量电芯组 ID<span class="telemetrySource">0x3B2 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_cacMaxBrickId" data-unit="" data-decimals="0">
+ <dt>最高容量电芯组 ID<span class="telemetrySource">0x3B2 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_packSerialBirthDateBinned" data-unit="" data-decimals="0">
+ <dt>电池生产日期编码（原始值）<span class="telemetrySource">0x72A · mux 2 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="cacDelta" data-unit="Ah" data-decimals="1">
+ <dt>单体容量差<span class="telemetrySource">0x3B2 · 计算值</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+</dl>
+</details>
+<details class="card telemetryDetails">
+<summary>电池能量</summary>
+<dl>
+<div class="telemetryRow" data-signal="BMS_nominalFullPackEnergy" data-unit="kWh" data-decimals="2">
+ <dt>标称满包能量<span class="telemetrySource">0x352 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_nominalEnergyRemaining" data-unit="kWh" data-decimals="2">
+ <dt>标称剩余能量<span class="telemetrySource">0x352 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_idealEnergyRemaining" data-unit="kWh" data-decimals="2">
+ <dt>理想剩余能量<span class="telemetrySource">0x352 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_expectedEnergyRemaining" data-unit="kWh" data-decimals="2">
+ <dt>预期剩余能量<span class="telemetrySource">0x352 · mux 1 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_energyBuffer" data-unit="kWh" data-decimals="2">
+ <dt>能量缓冲<span class="telemetrySource">0x352 · mux 1 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_energyToChargeComplete" data-unit="kWh" data-decimals="2">
+ <dt>充满所需能量<span class="telemetrySource">0x352 · mux 1 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_energyRemainingDisplay" data-unit="kWh" data-decimals="2">
+ <dt>显示剩余能量<span class="telemetrySource">0x352 · mux 2 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_kwhDischargeTotal" data-unit="kWh" data-decimals="3">
+ <dt>累计放电能量<span class="telemetrySource">0x3D2 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_kwhChargeTotal" data-unit="kWh" data-decimals="3">
+ <dt>累计充电能量<span class="telemetrySource">0x3D2 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_acChargerKwhTotal" data-unit="kWh" data-decimals="3">
+ <dt>累计交流充电能量<span class="telemetrySource">0x3F2 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_dcChargerKwhTotal" data-unit="kWh" data-decimals="3">
+ <dt>累计直流充电能量<span class="telemetrySource">0x3F2 · mux 1 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_kwhRegenChargeTotal" data-unit="kWh" data-decimals="3">
+ <dt>累计回收能量<span class="telemetrySource">0x3F2 · mux 2 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_kwhDriveDischargeTotal" data-unit="kWh" data-decimals="3">
+ <dt>累计行驶耗电<span class="telemetrySource">0x3F2 · mux 3 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="usableRemaining" data-unit="kWh" data-decimals="2">
+ <dt>估算可用剩余能量<span class="telemetrySource">0x352 · 计算值</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+</dl>
+</details>
+<details class="card telemetryDetails">
+<summary>电功率与充电</summary>
+<dl>
+<div class="telemetryRow" data-signal="BMS_maxDischargePower" data-unit="kW" data-decimals="3">
+ <dt>最大放电功率<span class="telemetrySource">0x252 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_maxRegenPower" data-unit="kW" data-decimals="2">
+ <dt>BMS 最大回收功率<span class="telemetrySource">0x252 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DI_sysRegenPowerMax" data-unit="kW" data-decimals="0">
+ <dt>动力系统负向回收功率上限<span class="telemetrySource">0x268 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_instantChargePowerCapability" data-unit="kW" data-decimals="2">
+ <dt>瞬时充电功率能力<span class="telemetrySource">0x292 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_dcChargePowerLimit" data-unit="kW" data-decimals="0">
+ <dt>直流充电功率上限<span class="telemetrySource">0x372 · mux 5 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="PCS_chgInputPower" data-unit="kW" data-decimals="1">
+ <dt>交流充电输入功率<span class="telemetrySource">0x264 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="CP_evseOutputDcVoltage" data-unit="V" data-decimals="3">
+ <dt>直流充电桩电压<span class="telemetrySource">0x29D · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="PCS_dcdcHvBusVolt" data-unit="V" data-decimals="1">
+ <dt>DC–DC 输入电压<span class="telemetrySource">0x2B4 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="PCS_dcdcLvBusVolt" data-unit="V" data-decimals="2">
+ <dt>DC–DC 输出电压<span class="telemetrySource">0x2B4 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="PCS_dcdcLvOutputCurrent" data-unit="A" data-decimals="1">
+ <dt>DC–DC 输出电流<span class="telemetrySource">0x2B4 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="PTC_voltageHV" data-unit="V" data-decimals="1">
+ <dt>PTC 输入电压<span class="telemetrySource">0x287 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="batteryBusPower" data-unit="kW" data-decimals="2">
+ <dt>电池母线功率（DBC 符号）<span class="telemetrySource">0x132 · 计算值</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="dcChargePower" data-unit="kW" data-decimals="2">
+ <dt>直流充电桩输出功率<span class="telemetrySource">0x29D · 计算值</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="dcdcPower" data-unit="W" data-decimals="1">
+ <dt>DC–DC 输出功率<span class="telemetrySource">0x2B4 · 计算值</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="ptcLeftPower" data-unit="W" data-decimals="1">
+ <dt>左侧 PTC 功率<span class="telemetrySource">0x287 · 计算值</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="ptcRightPower" data-unit="W" data-decimals="1">
+ <dt>右侧 PTC 功率<span class="telemetrySource">0x287 · 计算值</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="ptcTotalPower" data-unit="W" data-decimals="1">
+ <dt>PTC 总功率<span class="telemetrySource">0x287 · 计算值</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+</dl>
+</details>
+<details class="card telemetryDetails">
+<summary>电驱</summary>
+<dl>
+<div class="telemetryRow" data-signal="DIF_elecPower" data-unit="kW" data-decimals="1">
+ <dt>前电机电功率<span class="telemetrySource">0x2E5 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DIR_elecPower" data-unit="kW" data-decimals="1">
+ <dt>后电机电功率<span class="telemetrySource">0x266 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DIF_torqueActual" data-unit="Nm" data-decimals="0">
+ <dt>前轴扭矩<span class="telemetrySource">0x186 · PARTY</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DIR_torqueActual" data-unit="Nm" data-decimals="0">
+ <dt>后轴扭矩<span class="telemetrySource">0x108 · PARTY</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DIF_axleSpeed" data-unit="RPM" data-decimals="1">
+ <dt>前轴转速<span class="telemetrySource">0x186 · PARTY</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DIR_axleSpeed" data-unit="RPM" data-decimals="1">
+ <dt>后轴转速<span class="telemetrySource">0x108 · PARTY</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DIF_inverterT" data-unit="°C" data-decimals="0">
+ <dt>前逆变器温度<span class="telemetrySource">0x376 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DIR_inverterT" data-unit="°C" data-decimals="0">
+ <dt>后逆变器温度<span class="telemetrySource">0x315 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DIF_pcbT" data-unit="°C" data-decimals="0">
+ <dt>前逆变器 PCB 温度<span class="telemetrySource">0x376 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DIR_pcbT" data-unit="°C" data-decimals="0">
+ <dt>后逆变器 PCB 温度<span class="telemetrySource">0x315 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DIF_heatsinkT" data-unit="°C" data-decimals="0">
+ <dt>前散热器温度<span class="telemetrySource">0x376 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DIR_heatsinkT" data-unit="°C" data-decimals="0">
+ <dt>后散热器温度<span class="telemetrySource">0x315 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DIF_oilPumpFluidT" data-unit="°C" data-decimals="0">
+ <dt>前电驱油温<span class="telemetrySource">0x396 · PARTY</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DIR_oilPumpFluidT" data-unit="°C" data-decimals="0">
+ <dt>后电驱油温<span class="telemetrySource">0x395 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DIF_oilPumpFlowActual" data-unit="L/min" data-decimals="1">
+ <dt>前电驱油流量<span class="telemetrySource">0x396 · PARTY</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DIR_oilPumpFlowActual" data-unit="L/min" data-decimals="1">
+ <dt>后电驱油流量<span class="telemetrySource">0x395 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+</dl>
+</details>
+<details class="card telemetryDetails">
+<summary>空调与热管理</summary>
+<dl>
+<div class="telemetryRow" data-signal="VCFRONT_tempAmbientFiltered" data-unit="°C" data-decimals="1">
+ <dt>滤波后外界温度<span class="telemetrySource">0x321 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCRIGHT_tempEvaporator" data-unit="°C" data-decimals="1">
+ <dt>蒸发器温度<span class="telemetrySource">0x20C · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCRIGHT_tempEvaporatorTarget" data-unit="°C" data-decimals="1">
+ <dt>蒸发器目标温度<span class="telemetrySource">0x20C · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCRIGHT_wattsDemandEvap" data-unit="W" data-decimals="0">
+ <dt>蒸发器需求功率<span class="telemetrySource">0x20C · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCRIGHT_hvacEvapEnabled" data-unit="0/1" data-decimals="0">
+ <dt>蒸发冷却启用<span class="telemetrySource">0x20C · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCRIGHT_hvacBlowerSpeedRPMReq" data-unit="RPM" data-decimals="0">
+ <dt>鼓风机目标转速<span class="telemetrySource">0x20C · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCFRONT_targetBatActiveCool" data-unit="°C" data-decimals="0">
+ <dt>电池主动冷却目标<span class="telemetrySource">0x381 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCFRONT_targetBatPassive" data-unit="°C" data-decimals="0">
+ <dt>电池被动冷却目标<span class="telemetrySource">0x381 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCFRONT_targetBatActiveHeat" data-unit="°C" data-decimals="0">
+ <dt>电池主动加热目标<span class="telemetrySource">0x381 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCFRONT_coolantValveRadBypass" data-unit="%" data-decimals="0">
+ <dt>散热器旁通阀开度<span class="telemetrySource">0x381 · mux 2 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCRIGHT_tempDuctLeft" data-unit="°C" data-decimals="1">
+ <dt>左风道温度<span class="telemetrySource">0x243 · mux 1 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCRIGHT_tempDuctRight" data-unit="°C" data-decimals="1">
+ <dt>右风道温度<span class="telemetrySource">0x243 · mux 1 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCRIGHT_tempIncarCabinProbe" data-unit="°C" data-decimals="1">
+ <dt>座舱探针温度<span class="telemetrySource">0x2B3 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCRIGHT_tempIncarCabinMid" data-unit="°C" data-decimals="1">
+ <dt>座舱中部温度<span class="telemetrySource">0x2B3 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCRIGHT_tempIncarCabinDeep" data-unit="°C" data-decimals="1">
+ <dt>座舱深部温度<span class="telemetrySource">0x70B · mux 8 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+</dl>
+</details>
+<details class="card telemetryDetails">
+<summary>行驶与底盘</summary>
+<dl>
+<div class="telemetryRow" data-signal="UI_odometer" data-unit="km" data-decimals="1">
+ <dt>仪表总里程<span class="telemetrySource">0x5F3 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="UI_ratedRange" data-unit="mi" data-decimals="0">
+ <dt>额定续航<span class="telemetrySource">0x33A · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="UI_whpm" data-unit="Wh/mi" data-decimals="0">
+ <dt>额定能耗<span class="telemetrySource">0x33A · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="SCCM_steeringAngleSpeed" data-unit="°/s" data-decimals="1">
+ <dt>转向速度<span class="telemetrySource">0x129 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DI_accelPedalPos" data-unit="%" data-decimals="1">
+ <dt>加速踏板开度<span class="telemetrySource">0x118 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DI_brakePedalState" data-unit="0/1" data-decimals="0">
+ <dt>制动踏板状态<span class="telemetrySource">0x118 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DI_brakeFLTemp" data-unit="°C" data-decimals="0">
+ <dt>左前制动温度估算<span class="telemetrySource">0x3FE · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DI_brakeFRTemp" data-unit="°C" data-decimals="0">
+ <dt>右前制动温度估算<span class="telemetrySource">0x3FE · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DI_brakeRLTemp" data-unit="°C" data-decimals="0">
+ <dt>左后制动温度估算<span class="telemetrySource">0x3FE · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DI_brakeRRTemp" data-unit="°C" data-decimals="0">
+ <dt>右后制动温度估算<span class="telemetrySource">0x3FE · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCLEFT_frontRideHeight" data-unit="mm" data-decimals="0">
+ <dt>前车身高度传感器<span class="telemetrySource">0x3E2 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCLEFT_rearRideHeight" data-unit="mm" data-decimals="0">
+ <dt>后车身高度传感器<span class="telemetrySource">0x3E2 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+</dl>
+</details>
+<details class="card telemetryDetails">
+<summary>车身电子</summary>
+<dl>
+<div class="telemetryRow" data-signal="VCFRONT_sleepCurrent" data-unit="mA" data-decimals="3">
+ <dt>休眠电流采样<span class="telemetrySource">0x2E1 · mux 1 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCFRONT_headlampLeftFanStatus" data-unit="0/1" data-decimals="0">
+ <dt>左大灯风扇状态<span class="telemetrySource">0x2E1 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCFRONT_headlampRightFanStatus" data-unit="0/1" data-decimals="0">
+ <dt>右大灯风扇状态<span class="telemetrySource">0x2E1 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VC_leftHeadlampCurrentVerticalPo" data-unit="steps" data-decimals="0">
+ <dt>左大灯实时垂直位置<span class="telemetrySource">0x709 · mux 3 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VC_rightHeadlampCurrentVerticalP" data-unit="steps" data-decimals="0">
+ <dt>右大灯实时垂直位置<span class="telemetrySource">0x709 · mux 3 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">未收到</span></dd>
+</div>
+</dl>
+</details>
+<details class="card telemetryCatalog">
+<summary>Scan My Tesla 待解码信号</summary>
+<p class="telemetryCatalogNote">信号名称参考项目中的 Scan My Tesla 清单。可用性取决于车型、固件和 CAN 接线。</p>
+<section>
+ <h3>列表统计信息</h3>
+ <ul>
+  <li>已定义信号总数 <span class="telemetrySource">个</span></li>
+  <li>实际接收到的信号数 <span class="telemetrySource">个</span></li>
+  <li>每秒接收 CAN 报文数 <span class="telemetrySource">包/秒</span></li>
+ </ul>
+</section>
+<section>
+ <h3>电池包电压 / 电流</h3>
+ <ul>
+  <li>电池包最高电压 <span class="telemetrySource">V</span></li>
+  <li>电池包最低电压 <span class="telemetrySource">V</span></li>
+ </ul>
+</section>
+<section>
+ <h3>SOC 与容量 / SOH</h3>
+ <ul>
+  <li>电池荷电状态（当前电量） <span class="telemetrySource">%</span></li>
+  <li>预期 SOC <span class="telemetrySource">%</span></li>
+  <li>累计放电 / 充电循环次数 <span class="telemetrySource">次</span></li>
+  <li>电池生产日期（年/月/日/时/分）</li>
+ </ul>
+</section>
+<section>
+ <h3>能量（kWh）</h3>
+ <ul>
+  <li>出厂时满包能量（SOH 对照基准） <span class="telemetrySource">kWh</span></li>
+  <li>可用能量 <span class="telemetrySource">kWh</span></li>
+  <li>当前能量 <span class="telemetrySource">kWh</span></li>
+  <li>累计回收能量 <span class="telemetrySource">kWh</span></li>
+  <li>本次放电 / 充电 / 静置能量 <span class="telemetrySource">kWh</span></li>
+  <li>瞬时能耗 <span class="telemetrySource">Wh/km</span></li>
+  <li>平均能耗 <span class="telemetrySource">Wh/km</span></li>
+ </ul>
+</section>
+<section>
+ <h3>功率（kW / W）</h3>
+ <ul>
+  <li>最大充电功率 <span class="telemetrySource">kW</span></li>
+  <li>最大负向充电功率 <span class="telemetrySource">kW</span></li>
+ </ul>
+</section>
+<section>
+ <h3>电驱 / 动力总成</h3>
+ <ul>
+  <li>前 / 后电机扭矩 <span class="telemetrySource">Nm</span></li>
+  <li>前 / 后电机转速 <span class="telemetrySource">RPM</span></li>
+ </ul>
+</section>
+<section>
+ <h3>温度（热管理）</h3>
+ <ul>
+  <li>空调压缩机占空比 <span class="telemetrySource">%</span></li>
+  <li>能量回收比例 <span class="telemetrySource">%</span></li>
+ </ul>
+</section>
+<section>
+ <h3>行驶数据</h3>
+ <ul>
+  <li>本次行驶距离 <span class="telemetrySource">km</span></li>
+  <li>积分距离 <span class="telemetrySource">m</span></li>
+  <li>理想续航 / 满电理想续航 <span class="telemetrySource">km</span></li>
+  <li>（GPS/里程）精度 <span class="telemetrySource">s</span></li>
+  <li>各区间加速时间（共 14 个，由 CAN 速度积分计算） <span class="telemetrySource">s</span></li>
+ </ul>
+</section>
+<section>
+ <h3>转向 / 制动 / 悬挂 / 其他</h3>
+ <ul>
+  <li>后/前扭矩分配比 <span class="telemetrySource">%</span></li>
+  <li>前 / 后悬挂高度（空气悬挂） <span class="telemetrySource">mm</span></li>
+  <li>电池模组串/并联状态 <span class="telemetrySource">%</span></li>
+ </ul>
+</section>
+</details>
 </main>
 <main class="page" data-page="devices">
 <div class="pageTitle">设备</div><div class="pageSub">直接与 P4-CAN 配对的 S3XY 按键。</div>
@@ -862,7 +1617,7 @@ body.p4-2027 #preheatRaw .listkey{overflow-wrap:anywhere}
 </div></section>
 
 
-<nav aria-label="Dashboard" class="bottomnav labHidden devicesHidden actionsHidden" id="bottomNav"><button class="navbtn active" data-page="home">主页</button><button class="navbtn hiddenByProfile" data-page="devices" id="devicesNavBtn">设备</button><button class="navbtn" data-page="settings">设置</button></nav>
+<nav aria-label="Dashboard" class="bottomnav labHidden devicesHidden actionsHidden" id="bottomNav"><button class="navbtn active" data-page="home">主页</button><button class="navbtn" type="button" data-page="telemetry">遥测</button><button class="navbtn hiddenByProfile" data-page="devices" id="devicesNavBtn">设备</button><button class="navbtn" data-page="settings">设置</button></nav>
 <div class="sheetback" id="sheetback"></div>
 <section class="sheet" id="actionSheet"><div class="handle"></div><div class="sheett" id="actionSheetTitle">选择操作</div><div class="sheets" id="actionSheetSub">选择此按键手势要执行的操作。</div><div class="actionSheetList" id="actionChoices"></div><button class="sheetCancel" id="actionCancel">取消</button></section>
 <div class="sheetback selectSheetBack" id="selectSheetBack"></div>
@@ -1240,7 +1995,7 @@ async function dashboardFetch(url,options){
 }
 function tuHidePanel(p,dir){if(!p.classList.contains('show'))return;if(p.id==='panelDiag')setDiagSection('');p.classList.remove('show');p.dataset.nav=dir;p.classList.add('closing');const done=()=>{p.classList.remove('closing');delete p.dataset.nav};p.addEventListener('animationend',done,{once:true});setTimeout(done,300)}
 function tuHideAllPanels(dir){document.querySelectorAll('.panel.show').forEach(p=>tuHidePanel(p,dir))}
-function showPage(name){if(name==='devices'&&!s3xyEnabled)name='settings';currentPage=name;if(name==='settings')settingsLiteValid=false;tuHideAllPanels('back');window.scrollTo({top:0,left:0,behavior:'auto'});document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.dataset.page===name));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));window.scrollTo(0,0);setTimeout(()=>{if(typeof forcePoll==='function')forcePoll()},0)}
+function showPage(name){if(currentPage==='telemetry'&&name!=='telemetry')resetTelemetry();if(name==='devices'&&!s3xyEnabled)name='settings';currentPage=name;if(name==='settings')settingsLiteValid=false;tuHideAllPanels('back');window.scrollTo({top:0,left:0,behavior:'auto'});document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.dataset.page===name));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));window.scrollTo(0,0);setTimeout(()=>{if(typeof forcePoll==='function')forcePoll()},0)}
 document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
 $('homeS3xy').closest('.metric').style.cursor='pointer';$('homeS3xy').closest('.metric').onclick=()=>showPage('devices');
 function tuPollAfterMotion(el){let done=false;const finish=()=>{if(done)return;done=true;if(el?.id==='panelDiag'&&activeDiagBody()){pollTick(false);return}if(typeof forcePoll==='function')forcePoll()};if(!el){setTimeout(finish,0);return}el.addEventListener('animationend',finish,{once:true});setTimeout(finish,340)}
@@ -2374,6 +3129,148 @@ setInterval(()=>{
   if(preheatSaved&&preheatSaved.packSeen===true)renderPreheatBms(preheatSaved);
 },3000);
 if($('countryOverrideMode'))$('countryOverrideMode').onchange=()=>updateCountryOverrideMode('countryMode');if($('countryMapMode'))$('countryMapMode').onchange=()=>updateCountryOverrideMode('mapMode');
+const telemetryPage=document.querySelector('.page[data-page="telemetry"]');
+const telemetryRows=Array.from(telemetryPage.querySelectorAll('[data-signal]'));
+let telemetryRequest=null;
+const telemetryCellGrid=$('telemetryCellGrid');
+const telemetryCellMeta=$('telemetryCellMeta');
+const telemetryModuleLayout=$('telemetryModuleLayout');
+const telemetryModuleProfile=$('telemetryModuleProfile');
+const telemetryModuleNote=$('telemetryModuleNote');
+const telemetryModuleTable=$('telemetryModuleTable');
+const telemetryModuleRows=Array.from(telemetryModuleTable.tBodies[0].rows);
+const telemetryModuleStorageKey='p4canTelemetryModuleLayout';
+let lastTelemetryCells=[];
+try{
+ const saved=localStorage.getItem(telemetryModuleStorageKey);
+ if(Array.from(telemetryModuleLayout.options).some(option=>option.value===saved))telemetryModuleLayout.value=saved;
+}catch(e){}
+telemetryModuleLayout.addEventListener('change',()=>{
+ try{localStorage.setItem(telemetryModuleStorageKey,telemetryModuleLayout.value)}catch(e){}
+ showTelemetryModules(lastTelemetryCells);
+ renderTelemetryCellGrid(lastTelemetryCells);
+});
+function telemetryModuleSizes() {
+ return telemetryModuleLayout.selectedOptions[0].dataset.sizes.split(',').map(Number);
+}
+function showTelemetryModules(values) {
+ const option=telemetryModuleLayout.selectedOptions[0];
+ const sizes=telemetryModuleSizes();
+ const limit=sizes.reduce((total,size)=>total+size,0);
+ const supported=values.length<=limit;
+ telemetryModuleProfile.textContent=option.dataset.vehicle;
+ telemetryModuleTable.hidden=!supported;
+ telemetryModuleNote.textContent=supported?telemetryModuleNote.dataset.layout:
+  telemetryModuleNote.dataset.unsupported.replace('{seen}',values.length).replace('{limit}',limit);
+ if(!supported)return;
+ let offset=0;
+ telemetryModuleRows.forEach((row,index)=>{
+  const size=sizes[index];
+  const end=offset+size;
+  const samples=values.slice(offset,end).filter(Number.isFinite);
+  const min=samples.length?Math.min(...samples):null;
+  const max=samples.length?Math.max(...samples):null;
+  row.cells[0].querySelector('small').textContent='#'+(offset+1)+'–'+end;
+  row.cells[1].textContent=samples.length+' / '+size;
+  row.cells[2].textContent=min===null?'—':min.toFixed(4);
+  row.cells[3].textContent=max===null?'—':max.toFixed(4);
+  row.cells[4].textContent=samples.length>1?((max-min)*1000).toFixed(1):'—';
+  offset=end;
+ });
+}
+showTelemetryModules(lastTelemetryCells);
+function showTelemetryCells(input) {
+ const values=Array.isArray(input)?input.slice(0,108):[];
+ if(values.length===lastTelemetryCells.length&&values.every((value,index)=>value===lastTelemetryCells[index]))return;
+ lastTelemetryCells=values;
+ showTelemetryModules(values);
+ renderTelemetryCellGrid(values);
+}
+function renderTelemetryCellGrid(values) {
+ const layoutSize=telemetryModuleSizes().reduce((total,size)=>total+size,0);
+ const slotCount=values.length?Math.max(values.length,layoutSize):0;
+ const valid=values.filter(Number.isFinite);
+ const visible=valid.length;
+ const average=visible>1?valid.reduce((sum,value)=>sum+value,0)/visible:null;
+ telemetryCellMeta.textContent=slotCount?
+  visible+' / '+slotCount+' '+telemetryPage.dataset.cellCoverage:telemetryPage.dataset.missing;
+ if(telemetryCellGrid.childElementCount!==slotCount){
+  const tiles=Array.from({length:slotCount},(_,index)=>{
+   const tile=document.createElement('div');
+   tile.className='telemetryBrick';
+   const label=tile.appendChild(document.createElement('small'));
+   label.textContent='#'+(index+1);
+   tile.appendChild(document.createElement('span'));
+   return tile;
+  });
+  telemetryCellGrid.replaceChildren(...tiles);
+ }
+ Array.from(telemetryCellGrid.children).forEach((tile,index)=>{
+  const value=values[index];
+  const reading=tile.lastElementChild;
+  const hasVoltage=Number.isFinite(value);
+  const label=hasVoltage?value.toFixed(4)+' V':'—';
+  if(reading.textContent!==label)reading.textContent=label;
+  if(!hasVoltage||average===null){
+   tile.removeAttribute('data-deviation');
+   tile.style.removeProperty('--brick-hue');
+   tile.removeAttribute('title');
+   return;
+  }
+  const deltaMv=Math.abs(value-average)*1000;
+  // Green at 0 mV, yellow at 10 mV, red at 30 mV and above.
+  const hue=deltaMv<=10?130-(130-52)*deltaMv/10:52*Math.max(0,(30-deltaMv)/20);
+  tile.setAttribute('data-deviation','');
+  tile.style.setProperty('--brick-hue',hue.toFixed(2));
+  tile.title=telemetryCellGrid.dataset.deviationLabel+' '+deltaMv.toFixed(1)+' mV';
+ });
+}
+function showTelemetry(signals, status, cells) {
+ showTelemetryCells(cells);
+ const labels=telemetryPage.dataset;
+ const statusNode=$('telemetryStatus');
+ if(statusNode.textContent!==labels[status])statusNode.textContent=labels[status];
+ for(const row of telemetryRows){
+  const signal=signals?.[row.dataset.signal];
+  const hasAge=Number.isInteger(signal?.ageMs)&&signal.ageMs>=0;
+  const live=hasAge&&Number.isFinite(signal.value);
+  const state=live?'live':hasAge?'expired':status==='failed'?'failed':'missing';
+  row.dataset.state=state;
+  const text=live?signal.value.toFixed(Number(row.dataset.decimals))+(row.dataset.unit?' '+row.dataset.unit:''):'—';
+  const reading=row.querySelector('.telemetryReading');
+  if(reading.textContent!==text)reading.textContent=text;
+  const freshness=row.querySelector('.telemetryState');
+  const label=state==='expired'?labels.expired+' · '+Math.floor(signal.ageMs/1000)+' s':labels[state];
+  if(freshness.textContent!==label)freshness.textContent=label;
+ }
+}
+function resetTelemetry() {
+ telemetryRequest?.abort();
+ telemetryRequest=null;
+ showTelemetry(null,'waiting');
+}
+async function fetchTelemetry() {
+ if(telemetryRequest)return;
+ const controller=new AbortController();
+ telemetryRequest=controller;
+ const timeout=setTimeout(()=>controller.abort(),2500);
+ const active=()=>telemetryRequest===controller&&currentPage==='telemetry'&&!document.hidden&&!otaUploading&&!downloadInProgress;
+ try{
+  const response=await dashboardFetch('/api/telemetry',{cache:'no-store',signal:controller.signal});
+  if(!response.ok)throw Error('Telemetry HTTP '+response.status);
+  const data=await response.json();
+  if(!data?.signals||typeof data.signals!=='object'||Array.isArray(data.signals))throw Error('Invalid telemetry response');
+  if(active()){
+   const hasLive=Object.values(data.signals).some(sample=>Number.isFinite(sample?.value)&&Number.isInteger(sample.ageMs)&&sample.ageMs>=0);
+   showTelemetry(data.signals,hasLive?'connected':'waiting',data.cells);
+  }
+ }catch(error){
+  if(active())showTelemetry(null,'failed');
+ }finally{
+  clearTimeout(timeout);
+  if(telemetryRequest===controller)telemetryRequest=null;
+ }
+}
 const pollLast={driverMonitoringRecovery:0,isaSuppressionRecovery:0,nag:0,blink:0,sum:0,sys:0,s3:0,ulc:0,autoLc:0,country:0,r79:0,humanLab:0,pedalMap:0,driverMon:0,summonHeartbeat:0,homeSnap:0,labSnap:0,settingsSnap:0,heartbeat:0};
 function activePanelId(){return document.querySelector('.panel.show')?.id||''}
 function pollDue(k,ms,fn,now,force=false){if(force||now-(pollLast[k]||0)>=ms){pollLast[k]=now;fn()}}
@@ -2407,6 +3304,7 @@ function pollTick(force=false){
   return;
  }
  if(currentPage==='home')pollDue('homeSnap',dashboardPollMs,()=>fetchHomeSnapshot(force),now,force);
+ else if(currentPage==='telemetry')pollDue('telemetry',1000,fetchTelemetry,now,force);
  else if(currentPage==='devices')pollDue('s3',900,fetchS3,now,force);
 
  else if(currentPage==='settings'){
@@ -2447,7 +3345,7 @@ if(window.visualViewport)visualViewport.addEventListener('resize',()=>{
   viewportRestoreTimer=setTimeout(()=>{restoreViewportScroll();viewportResizeActive=false},120);
 });
 window.addEventListener('blur',rememberViewportScroll);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){invalidateDiagSelection();rememberViewportScroll()}else{setTimeout(restoreViewportScroll,80);forcePoll()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(currentPage==='telemetry')resetTelemetry();invalidateDiagSelection();rememberViewportScroll()}else{setTimeout(restoreViewportScroll,80);forcePoll()}});
 function renderHeartbeatSnapshot(){const s=lastSys;if(!s)return;if(!$('sysHeartbeatCause'))return;$('sysHeartbeatCause').textContent=s.canTaskHeartbeatLastCauseName||'NONE';$('sysHeartbeatAge').textContent=Number(s.canTaskHeartbeatLastCause)>0?(fmtMs(s.canTaskHeartbeatLastAgeAms)+' / '+fmtMs(s.canTaskHeartbeatLastAgeBms)):'—';$('sysHeartbeatCounts').textContent=(s.canTaskHeartbeatTimeoutCountA||0)+' / '+(s.canTaskHeartbeatTimeoutCountB||0)+' / '+(s.canTaskHeartbeatTimeoutCountBoth||0)}
 setInterval(()=>{if(universalBootReady){pollTick(false);renderHeartbeatSnapshot()}},250);
 </script>

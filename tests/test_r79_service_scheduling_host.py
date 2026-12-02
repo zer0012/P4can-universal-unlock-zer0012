@@ -295,7 +295,7 @@ namespace ContApRoute {constexpr int BodyA=0;}
 void continuousApService(int){events.push_back(12);}
 '''
 for name in '''canTaskDiagnosticsEnterStagePure canARxDiagnosticsCompleteLoopPure
-canRxObserve preheatRuntimeIngestPhysical canTxMarkFresh continuousApObserveStock
+canRxObserve preheatRuntimeIngestPhysical telemetryObserve canTxMarkFresh continuousApObserveStock
 bootCaptureObservePartyFrame researchCaptureObserveParty researchCaptureObserve driverMonitorCaptureObserve
 uiAutoLaneChangeObserveAndInjectCanA countryOverrideObserve7ffCanA countryOverrideObserve238CanA
 visionControlObserveBody nagProcessNativeAFrame evaluateAutoBlinker nagProcessTsl9NativeA

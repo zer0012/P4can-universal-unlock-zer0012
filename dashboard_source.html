@@ -688,6 +688,57 @@ body.p4-2027 #preheatRaw .listkey{overflow-wrap:anywhere}
  body.p4-2027 #preheatRaw .value{display:block;width:100%;text-align:left}
 }
 </style>
+<style>
+.telemetryDetails{margin-top:17px}
+.telemetryDetails summary{cursor:pointer;padding:11px 12px;font-size:14px;font-weight:650}
+.telemetryDetails[open] summary{border-bottom:1px solid var(--line)}
+.telemetryDetails dl{margin:0}
+.telemetryCellsMeta{margin:8px 12px;color:var(--muted);font-size:11px}
+.telemetryCellGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:1px;background:var(--line);padding-top:1px}
+.telemetryBrick{display:flex;flex-direction:column;align-items:center;padding:7px 3px;background:var(--card);font-variant-numeric:tabular-nums;font-size:12px}
+.telemetryBrick small{font-size:10px;color:var(--muted)}
+.telemetryCellLegend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:0 12px 8px;color:var(--muted);font-size:11px}
+.telemetryCellLegend span[data-deviation]{padding:2px 6px;border-radius:4px;white-space:nowrap}
+.telemetryDetails{--brick-saturation:72%;--brick-lightness:83%}
+:root[data-theme="dark"] .telemetryDetails{--brick-saturation:62%;--brick-lightness:24%}
+.telemetryBrick[data-deviation],.telemetryCellLegend span[data-deviation]{background:hsl(var(--brick-hue) var(--brick-saturation) var(--brick-lightness));color:var(--ink)}
+.telemetryBrick[data-deviation] small{color:inherit}
+.telemetryModules{padding:12px}
+.telemetryModules h2{margin:0;font-size:14px}
+.telemetryModuleControls{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;max-width:540px;margin-top:8px}
+.telemetryModuleControls label{font-size:12px;font-weight:600}
+.telemetryModuleControls select{width:100%;min-width:0;min-height:36px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surf);color:var(--ink);font:inherit;font-size:12px}
+.telemetryModules .telemetryModuleProfile{margin:0 0 4px;color:var(--ink);overflow-wrap:anywhere}
+.telemetryModules p{margin:5px 0 8px;color:var(--muted);font-size:11px}
+.telemetryModuleTable{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.telemetryModuleTable:not([hidden]){display:table}
+.telemetryModuleTable :is(th,td){padding:6px 3px;text-align:right;border-bottom:1px solid var(--line)}
+.telemetryModuleTable tr>:first-child{text-align:left}
+.telemetryModuleTable thead{color:var(--muted);font-size:11px}
+.telemetryModuleTable small{display:block;color:var(--muted);font-size:10px;font-weight:400}
+.telemetryModuleTable tbody tr:last-child>*{border-bottom:0}
+.telemetryHeading{margin:0 0 7px;font-size:30px;font-weight:500;line-height:1.1}
+.telemetryIntro,.telemetryStatus,.telemetryCatalogNote{font-size:12px;color:var(--muted);line-height:1.5}
+.telemetryIntro,.telemetryStatus{margin:0 0 6px}
+.telemetryGroup{margin-top:17px}
+.telemetryGroup h2,.telemetryCatalog h3{margin:0 0 6px 2px;font-size:14px;font-weight:650}
+.telemetryGroup dl{margin:0}
+.telemetryRow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:9px 12px;font-size:13px;min-height:45px}
+.telemetryRow+.telemetryRow{border-top:1px solid var(--line)}
+.telemetryRow dt,.telemetryRow dd{min-width:0;margin:0;overflow-wrap:anywhere}
+.telemetryRow dd{text-align:right}
+.telemetrySource,.telemetryState{display:block;font-size:10px;color:var(--muted);line-height:1.4}
+.telemetryReading{font-variant-numeric:tabular-nums;font-weight:650;white-space:nowrap}
+.telemetryRow[data-state="live"] .telemetryState{color:var(--green)}
+.telemetryCatalog{margin-top:17px;padding:12px}
+.telemetryCatalog summary{cursor:pointer;font-size:14px;font-weight:650}
+.telemetryCatalogNote{margin:9px 0}
+.telemetryCatalog section+section{margin-top:13px}
+.telemetryCatalog ul{list-style:none;padding:0;margin:0;font-size:12px;line-height:1.45}
+.telemetryCatalog li{padding:5px 2px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.bottomnav,.bottomnav.labHidden,.bottomnav.devicesHidden,.bottomnav.labHidden.devicesHidden{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+@media(max-width:360px){.telemetryRow{gap:6px;padding-inline:9px}.telemetrySource,.telemetryState{font-size:10px}}
+</style>
 </head>
 <body class="p4-2027" data-ap="STANDBY">
 <section aria-label="Vehicle profile setup" class="setupShell" id="vehicleSetup">
@@ -746,6 +797,710 @@ body.p4-2027 #preheatRaw .listkey{overflow-wrap:anywhere}
 <section class="card homeCanCard" id="homeCanCard"><div class="homeCanColumns"><div class="homeBus"><div class="homeBusName" data-role="BODY" id="homeCan1Name">CAN 1<span class="homeBusRole">BODY</span></div><div class="badge" id="can1Badge">—</div><div class="homeBusVal" id="can1Traffic">WAITING</div></div><div class="homeBus"><div class="homeBusName" data-role="CHASSIS" id="homeCan2Name">CAN 2<span class="homeBusRole">CHASSIS</span></div><div class="badge" id="can2Badge">—</div><div class="homeBusVal" id="can2Traffic">WAITING</div></div><div class="homeBus"><div class="homeBusName" data-role="PARTY" id="homeCan3Name">CAN 3<span class="homeBusRole">PARTY</span></div><div class="badge" id="can3Badge">—</div><div class="homeBusVal" id="can3Traffic">WAITING</div></div></div><details id="homeCanDetails"><summary>Details<span class="chev">›</span></summary><div class="body"><div class="r"><span class="rk2">CAN 1 · <span data-can-role="1">BODY</span></span><span id="can1Age">No frames yet</span></div><div class="r"><span class="rk2">CAN 2 · <span data-can-role="2">CHASSIS</span></span><span id="can2Age">No frames yet</span></div><div class="r"><span class="rk2">CAN 3 · <span data-can-role="3">PARTY</span></span><span id="can3Age">No frames yet</span></div></div><div class="softNote">Connected describes the dashboard link. RUNNING means the CAN controller is started; LIVE confirms recent received frames. TX OK counts driver queue acceptance, without confirming wire completion or ECU acceptance.</div></details></section>
 
 </div>
+</main>
+<main class="page" data-page="telemetry" aria-labelledby="telemetryTitle" data-cell-coverage="bricks with valid voltage"
+ data-waiting="Waiting for CAN samples"
+ data-connected="Receiving telemetry"
+ data-failed="Telemetry unavailable"
+ data-live="Live"
+ data-missing="No sample"
+ data-expired="Expired">
+<h1 class="telemetryHeading" id="telemetryTitle">Vehicle Telemetry</h1>
+<p class="telemetryIntro">Read-only CAN data · extended decoding for compatible Model 3 / Y layouts</p>
+<p class="telemetryStatus" id="telemetryStatus" role="status" aria-live="polite">Waiting for CAN samples</p>
+<section class="telemetryGroup">
+<h2>Driving</h2>
+<dl class="card">
+<div class="telemetryRow" data-signal="speed" data-unit="km/h" data-decimals="2">
+ <dt>Vehicle speed<span class="telemetrySource">0x257</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="steering" data-unit="°" data-decimals="1">
+ <dt>Steering angle<span class="telemetrySource">Configured CAN ID</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+</dl>
+</section>
+<section class="telemetryGroup">
+<h2>Battery temperatures</h2>
+<dl class="card">
+<div class="telemetryRow" data-signal="packMin" data-unit="°C" data-decimals="1">
+ <dt>Min. cell temperature<span class="telemetrySource">0x332 · mux 0</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="packAvg" data-unit="°C" data-decimals="1">
+ <dt>Avg. cell temperature<span class="telemetrySource">0x332 · mux 0</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="packMax" data-unit="°C" data-decimals="1">
+ <dt>Max. cell temperature<span class="telemetrySource">0x332 · mux 0</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+</dl>
+</section>
+<section class="telemetryGroup">
+<h2>Cooling loops</h2>
+<dl class="card">
+<div class="telemetryRow" data-signal="ambient" data-unit="°C" data-decimals="1">
+ <dt>Outside air temperature<span class="telemetrySource">0x321</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="batteryInlet" data-unit="°C" data-decimals="1">
+ <dt>Battery coolant inlet temperature<span class="telemetrySource">0x321</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="powertrainInlet" data-unit="°C" data-decimals="1">
+ <dt>Powertrain coolant inlet temperature<span class="telemetrySource">0x321</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="batteryFlow" data-unit="L/min" data-decimals="1">
+ <dt>Battery coolant flow<span class="telemetrySource">0x241</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="powertrainFlow" data-unit="L/min" data-decimals="1">
+ <dt>Powertrain coolant flow<span class="telemetrySource">0x241</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="batteryPump" data-unit="RPM" data-decimals="0">
+ <dt>Battery pump speed<span class="telemetrySource">0x201 · mux 0</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="powertrainPump" data-unit="RPM" data-decimals="0">
+ <dt>Powertrain pump speed<span class="telemetrySource">0x201 · mux 0</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="radiatorFan" data-unit="RPM" data-decimals="0">
+ <dt>Radiator fan speed<span class="telemetrySource">0x201 · mux 0</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+</dl>
+</section>
+<section class="telemetryGroup">
+<h2>Drive units and heating</h2>
+<dl class="card">
+<div class="telemetryRow" data-signal="frontStator" data-unit="°C" data-decimals="0">
+ <dt>Front stator temperature<span class="telemetrySource">0x376 · mux 0</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="rearStator" data-unit="°C" data-decimals="0">
+ <dt>Rear stator temperature<span class="telemetrySource">0x315 · mux 0</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="frontStatorHeat" data-unit="kW" data-decimals="2">
+ <dt>Front stator heating power<span class="telemetrySource">0x2E5</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="rearStatorHeat" data-unit="kW" data-decimals="2">
+ <dt>Rear stator heating power<span class="telemetrySource">0x266</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="bmsHeatLimit" data-unit="kW" data-decimals="2">
+ <dt>Stationary heating power limit (BMS)<span class="telemetrySource">0x252</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="heatPumpRequest" data-unit="W" data-decimals="0">
+ <dt>Heat pump battery heating request<span class="telemetrySource">0x3A1 · mux 1</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+</dl>
+</section>
+<section class="telemetryGroup">
+<h2>Electronics temperatures</h2>
+<dl class="card">
+<div class="telemetryRow" data-signal="dcdcTemp" data-unit="°C" data-decimals="1">
+ <dt>DC–DC converter temperature<span class="telemetrySource">0x2A4</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="chargerTemp" data-unit="°C" data-decimals="1">
+ <dt>Onboard charger temperature<span class="telemetrySource">0x2A4</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="apTemp" data-unit="°C" data-decimals="0">
+ <dt>Autopilot computer temperature<span class="telemetrySource">0x3FC</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="infotainmentTemp" data-unit="°C" data-decimals="0">
+ <dt>Infotainment CPU temperature<span class="telemetrySource">0x353</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+</dl>
+</section>
+<details class="card telemetryDetails" open>
+<summary>Battery voltage and current</summary>
+<dl>
+<div class="telemetryRow" data-signal="BMS_dcLinkVoltage" data-unit="V" data-decimals="2">
+ <dt>DC link voltage<span class="telemetrySource">0x132 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_packVoltage" data-unit="V" data-decimals="2">
+ <dt>Battery-side pack voltage<span class="telemetrySource">0x372 · mux 13 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_packCurrent" data-unit="A" data-decimals="1">
+ <dt>Pack current (DBC sign)<span class="telemetrySource">0x132 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_minBusVoltage" data-unit="V" data-decimals="2">
+ <dt>Bus voltage minimum limit<span class="telemetrySource">0x2D2 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_maxBusVoltage" data-unit="V" data-decimals="2">
+ <dt>Bus voltage maximum limit<span class="telemetrySource">0x2D2 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_maxChargeCurrent" data-unit="A" data-decimals="1">
+ <dt>Max. charge current<span class="telemetrySource">0x2D2 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_maxDischargeCurrent" data-unit="A" data-decimals="2">
+ <dt>Max. discharge current<span class="telemetrySource">0x2D2 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_brickVoltageMin" data-unit="V" data-decimals="3">
+ <dt>Min. brick voltage<span class="telemetrySource">0x332 · mux 1 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_brickVoltageMax" data-unit="V" data-decimals="3">
+ <dt>Max. brick voltage<span class="telemetrySource">0x332 · mux 1 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_brickNumVoltageMin" data-unit="" data-decimals="0">
+ <dt>Min. voltage brick ID<span class="telemetrySource">0x332 · mux 1 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_brickNumVoltageMax" data-unit="" data-decimals="0">
+ <dt>Max. voltage brick ID<span class="telemetrySource">0x332 · mux 1 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="brickDelta" data-unit="mV" data-decimals="0">
+ <dt>Voltage difference<span class="telemetrySource">0x332 · calculated</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="lastCellPage" data-unit="" data-decimals="0">
+ <dt>Last valid brick page (zero-based)<span class="telemetrySource">0x401 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="brickAverage" data-unit="V" data-decimals="4">
+ <dt>Average of available bricks<span class="telemetrySource">0x401 · calculated</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+</dl>
+</details>
+<details class="card telemetryDetails">
+<summary>Individual brick voltages · 0x401</summary>
+<p id="telemetryCellMeta" class="telemetryCellsMeta">No sample</p>
+<p class="telemetryCellLegend">Deviation from the average of valid bricks
+ <span data-deviation style="--brick-hue:130">0 mV</span>
+ <span data-deviation style="--brick-hue:52">10 mV</span>
+ <span data-deviation style="--brick-hue:0">≥ 30 mV</span>
+</p>
+<div id="telemetryCellGrid" class="telemetryCellGrid" data-deviation-label="Deviation from average"></div>
+</details>
+<section class="card telemetryModules" aria-labelledby="telemetryModuleTitle">
+ <h2 id="telemetryModuleTitle">Module voltage spread</h2>
+ <div class="telemetryModuleControls">
+  <label for="telemetryModuleLayout">Battery pack layout</label>
+  <select id="telemetryModuleLayout" aria-describedby="telemetryModuleProfile telemetryModuleNote">
+   <option value="106-lfp" data-sizes="25,28,28,25" data-vehicle="Early Model Y Standard Range · ~55 kWh (60 kWh class)">25 + 28 + 28 + 25 · Early Model Y Standard Range · ~55 kWh (60 kWh class)</option>
+   <option value="108-lfp" data-sizes="26,28,28,26" data-vehicle="Select Model Y RWD · CATL LFP 60/62.5 kWh">26 + 28 + 28 + 26 · Select Model Y RWD · CATL LFP 60/62.5 kWh</option>
+   <option value="96-lr" data-sizes="23,25,25,23" data-vehicle="Model 3 Long Range (2019+) and Performance / Model Y Long Range and Performance · 96S 2170 pack" selected>23 + 25 + 25 + 23 · Model 3 Long Range (2019+) and Performance / Model Y Long Range and Performance · 96S 2170 pack</option>
+   <option value="96-sr" data-sizes="24,24,24,24" data-vehicle="2019 Model 3 Standard Range Plus · 2170 pack">24 + 24 + 24 + 24 · 2019 Model 3 Standard Range Plus · 2170 pack</option>
+  </select>
+  <p class="telemetryModuleProfile" id="telemetryModuleProfile">Model 3 Long Range (2019+) and Performance / Model Y Long Range and Performance · 96S 2170 pack</p>
+ </div>
+ <p id="telemetryModuleNote" data-layout="Spread is the highest minus the lowest valid voltage in each module. Vehicle names are examples. Select the layout of the installed pack." data-unsupported="Recorded brick #{seen}, beyond the selected layout limit of #{limit}. Select the matching pack layout.">Spread is the highest minus the lowest valid voltage in each module. Vehicle names are examples. Select the layout of the installed pack.</p>
+ <table id="telemetryModuleTable" class="telemetryModuleTable" aria-labelledby="telemetryModuleTitle" aria-describedby="telemetryModuleNote">
+  <thead><tr><th scope="col">Module</th><th scope="col">Valid</th><th scope="col">Min (V)</th><th scope="col">Max (V)</th><th scope="col">Spread (mV)</th></tr></thead>
+  <tbody>
+  <tr><th scope="row">Module 1<small>#1–23</small></th><td>0 / 23</td><td>—</td><td>—</td><td>—</td></tr>
+  <tr><th scope="row">Module 2<small>#24–48</small></th><td>0 / 25</td><td>—</td><td>—</td><td>—</td></tr>
+  <tr><th scope="row">Module 3<small>#49–73</small></th><td>0 / 25</td><td>—</td><td>—</td><td>—</td></tr>
+  <tr><th scope="row">Module 4<small>#74–96</small></th><td>0 / 23</td><td>—</td><td>—</td><td>—</td></tr>
+  </tbody>
+ </table>
+</section>
+<details class="card telemetryDetails">
+<summary>SOC and capacity</summary>
+<dl>
+<div class="telemetryRow" data-signal="BMS_socUI" data-unit="%" data-decimals="1">
+ <dt>BMS display SOC<span class="telemetrySource">0x292 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_socMin" data-unit="%" data-decimals="1">
+ <dt>Min. brick SOC<span class="telemetrySource">0x292 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_socMax" data-unit="%" data-decimals="1">
+ <dt>Max. brick SOC<span class="telemetrySource">0x292 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_socAvg" data-unit="%" data-decimals="1">
+ <dt>Avg. brick SOC<span class="telemetrySource">0x292 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_userFacingSoe" data-unit="%" data-decimals="2">
+ <dt>User-facing state of energy<span class="telemetrySource">0x352 · mux 2 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_sohEnergyPercent" data-unit="%" data-decimals="1">
+ <dt>BMS energy health<span class="telemetrySource">0x492 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_cacMin" data-unit="Ah" data-decimals="1">
+ <dt>Min. brick capacity<span class="telemetrySource">0x3B2 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_cacAvg" data-unit="Ah" data-decimals="1">
+ <dt>Avg. brick capacity<span class="telemetrySource">0x3B2 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_cacMax" data-unit="Ah" data-decimals="1">
+ <dt>Max. brick capacity<span class="telemetrySource">0x3B2 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_cacMinBrickId" data-unit="" data-decimals="0">
+ <dt>Min. capacity brick ID<span class="telemetrySource">0x3B2 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_cacMaxBrickId" data-unit="" data-decimals="0">
+ <dt>Max. capacity brick ID<span class="telemetrySource">0x3B2 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_packSerialBirthDateBinned" data-unit="" data-decimals="0">
+ <dt>Pack birth code (raw)<span class="telemetrySource">0x72A · mux 2 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="cacDelta" data-unit="Ah" data-decimals="1">
+ <dt>Capacity difference<span class="telemetrySource">0x3B2 · calculated</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+</dl>
+</details>
+<details class="card telemetryDetails">
+<summary>Battery energy</summary>
+<dl>
+<div class="telemetryRow" data-signal="BMS_nominalFullPackEnergy" data-unit="kWh" data-decimals="2">
+ <dt>Nominal full pack energy<span class="telemetrySource">0x352 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_nominalEnergyRemaining" data-unit="kWh" data-decimals="2">
+ <dt>Nominal remaining energy<span class="telemetrySource">0x352 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_idealEnergyRemaining" data-unit="kWh" data-decimals="2">
+ <dt>Ideal remaining energy<span class="telemetrySource">0x352 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_expectedEnergyRemaining" data-unit="kWh" data-decimals="2">
+ <dt>Expected remaining energy<span class="telemetrySource">0x352 · mux 1 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_energyBuffer" data-unit="kWh" data-decimals="2">
+ <dt>Energy buffer<span class="telemetrySource">0x352 · mux 1 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_energyToChargeComplete" data-unit="kWh" data-decimals="2">
+ <dt>Energy to charge complete<span class="telemetrySource">0x352 · mux 1 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_energyRemainingDisplay" data-unit="kWh" data-decimals="2">
+ <dt>Displayed remaining energy<span class="telemetrySource">0x352 · mux 2 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_kwhDischargeTotal" data-unit="kWh" data-decimals="3">
+ <dt>Lifetime discharged energy<span class="telemetrySource">0x3D2 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_kwhChargeTotal" data-unit="kWh" data-decimals="3">
+ <dt>Lifetime charged energy<span class="telemetrySource">0x3D2 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_acChargerKwhTotal" data-unit="kWh" data-decimals="3">
+ <dt>Lifetime AC charge energy<span class="telemetrySource">0x3F2 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_dcChargerKwhTotal" data-unit="kWh" data-decimals="3">
+ <dt>Lifetime DC charge energy<span class="telemetrySource">0x3F2 · mux 1 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_kwhRegenChargeTotal" data-unit="kWh" data-decimals="3">
+ <dt>Lifetime recovered energy<span class="telemetrySource">0x3F2 · mux 2 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_kwhDriveDischargeTotal" data-unit="kWh" data-decimals="3">
+ <dt>Lifetime driving energy<span class="telemetrySource">0x3F2 · mux 3 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="usableRemaining" data-unit="kWh" data-decimals="2">
+ <dt>Estimated usable remaining energy<span class="telemetrySource">0x352 · calculated</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+</dl>
+</details>
+<details class="card telemetryDetails">
+<summary>Electrical power and charging</summary>
+<dl>
+<div class="telemetryRow" data-signal="BMS_maxDischargePower" data-unit="kW" data-decimals="3">
+ <dt>Max. discharge power<span class="telemetrySource">0x252 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_maxRegenPower" data-unit="kW" data-decimals="2">
+ <dt>BMS max. regen power<span class="telemetrySource">0x252 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DI_sysRegenPowerMax" data-unit="kW" data-decimals="0">
+ <dt>Drive system regen power limit<span class="telemetrySource">0x268 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_instantChargePowerCapability" data-unit="kW" data-decimals="2">
+ <dt>Instant charge capability<span class="telemetrySource">0x292 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="BMS_dcChargePowerLimit" data-unit="kW" data-decimals="0">
+ <dt>DC charge power limit<span class="telemetrySource">0x372 · mux 5 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="PCS_chgInputPower" data-unit="kW" data-decimals="1">
+ <dt>AC charge input power<span class="telemetrySource">0x264 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="CP_evseOutputDcVoltage" data-unit="V" data-decimals="3">
+ <dt>DC charger voltage<span class="telemetrySource">0x29D · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="PCS_dcdcHvBusVolt" data-unit="V" data-decimals="1">
+ <dt>DC–DC input voltage<span class="telemetrySource">0x2B4 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="PCS_dcdcLvBusVolt" data-unit="V" data-decimals="2">
+ <dt>DC–DC output voltage<span class="telemetrySource">0x2B4 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="PCS_dcdcLvOutputCurrent" data-unit="A" data-decimals="1">
+ <dt>DC–DC output current<span class="telemetrySource">0x2B4 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="PTC_voltageHV" data-unit="V" data-decimals="1">
+ <dt>PTC input voltage<span class="telemetrySource">0x287 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="batteryBusPower" data-unit="kW" data-decimals="2">
+ <dt>Battery DC bus power (DBC sign)<span class="telemetrySource">0x132 · calculated</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="dcChargePower" data-unit="kW" data-decimals="2">
+ <dt>DC charger output power<span class="telemetrySource">0x29D · calculated</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="dcdcPower" data-unit="W" data-decimals="1">
+ <dt>DC–DC output power<span class="telemetrySource">0x2B4 · calculated</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="ptcLeftPower" data-unit="W" data-decimals="1">
+ <dt>Left PTC power<span class="telemetrySource">0x287 · calculated</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="ptcRightPower" data-unit="W" data-decimals="1">
+ <dt>Right PTC power<span class="telemetrySource">0x287 · calculated</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="ptcTotalPower" data-unit="W" data-decimals="1">
+ <dt>Total PTC power<span class="telemetrySource">0x287 · calculated</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+</dl>
+</details>
+<details class="card telemetryDetails">
+<summary>Drive units</summary>
+<dl>
+<div class="telemetryRow" data-signal="DIF_elecPower" data-unit="kW" data-decimals="1">
+ <dt>Front drive electrical power<span class="telemetrySource">0x2E5 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DIR_elecPower" data-unit="kW" data-decimals="1">
+ <dt>Rear drive electrical power<span class="telemetrySource">0x266 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DIF_torqueActual" data-unit="Nm" data-decimals="0">
+ <dt>Front axle torque<span class="telemetrySource">0x186 · PARTY</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DIR_torqueActual" data-unit="Nm" data-decimals="0">
+ <dt>Rear axle torque<span class="telemetrySource">0x108 · PARTY</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DIF_axleSpeed" data-unit="RPM" data-decimals="1">
+ <dt>Front axle RPM<span class="telemetrySource">0x186 · PARTY</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DIR_axleSpeed" data-unit="RPM" data-decimals="1">
+ <dt>Rear axle RPM<span class="telemetrySource">0x108 · PARTY</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DIF_inverterT" data-unit="°C" data-decimals="0">
+ <dt>Front inverter temperature<span class="telemetrySource">0x376 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DIR_inverterT" data-unit="°C" data-decimals="0">
+ <dt>Rear inverter temperature<span class="telemetrySource">0x315 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DIF_pcbT" data-unit="°C" data-decimals="0">
+ <dt>Front inverter PCB temperature<span class="telemetrySource">0x376 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DIR_pcbT" data-unit="°C" data-decimals="0">
+ <dt>Rear inverter PCB temperature<span class="telemetrySource">0x315 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DIF_heatsinkT" data-unit="°C" data-decimals="0">
+ <dt>Front heatsink temperature<span class="telemetrySource">0x376 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DIR_heatsinkT" data-unit="°C" data-decimals="0">
+ <dt>Rear heatsink temperature<span class="telemetrySource">0x315 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DIF_oilPumpFluidT" data-unit="°C" data-decimals="0">
+ <dt>Front drive oil temperature<span class="telemetrySource">0x396 · PARTY</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DIR_oilPumpFluidT" data-unit="°C" data-decimals="0">
+ <dt>Rear drive oil temperature<span class="telemetrySource">0x395 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DIF_oilPumpFlowActual" data-unit="L/min" data-decimals="1">
+ <dt>Front drive oil flow<span class="telemetrySource">0x396 · PARTY</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DIR_oilPumpFlowActual" data-unit="L/min" data-decimals="1">
+ <dt>Rear drive oil flow<span class="telemetrySource">0x395 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+</dl>
+</details>
+<details class="card telemetryDetails">
+<summary>Climate and thermal management</summary>
+<dl>
+<div class="telemetryRow" data-signal="VCFRONT_tempAmbientFiltered" data-unit="°C" data-decimals="1">
+ <dt>Filtered outside temperature<span class="telemetrySource">0x321 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCRIGHT_tempEvaporator" data-unit="°C" data-decimals="1">
+ <dt>Evaporator temperature<span class="telemetrySource">0x20C · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCRIGHT_tempEvaporatorTarget" data-unit="°C" data-decimals="1">
+ <dt>Evaporator temperature target<span class="telemetrySource">0x20C · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCRIGHT_wattsDemandEvap" data-unit="W" data-decimals="0">
+ <dt>Evaporator power demand<span class="telemetrySource">0x20C · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCRIGHT_hvacEvapEnabled" data-unit="0/1" data-decimals="0">
+ <dt>Evaporator enabled<span class="telemetrySource">0x20C · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCRIGHT_hvacBlowerSpeedRPMReq" data-unit="RPM" data-decimals="0">
+ <dt>Blower speed target<span class="telemetrySource">0x20C · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCFRONT_targetBatActiveCool" data-unit="°C" data-decimals="0">
+ <dt>Battery active cooling target<span class="telemetrySource">0x381 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCFRONT_targetBatPassive" data-unit="°C" data-decimals="0">
+ <dt>Battery passive cooling target<span class="telemetrySource">0x381 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCFRONT_targetBatActiveHeat" data-unit="°C" data-decimals="0">
+ <dt>Battery active heating target<span class="telemetrySource">0x381 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCFRONT_coolantValveRadBypass" data-unit="%" data-decimals="0">
+ <dt>Radiator bypass valve<span class="telemetrySource">0x381 · mux 2 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCRIGHT_tempDuctLeft" data-unit="°C" data-decimals="1">
+ <dt>Left duct temperature<span class="telemetrySource">0x243 · mux 1 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCRIGHT_tempDuctRight" data-unit="°C" data-decimals="1">
+ <dt>Right duct temperature<span class="telemetrySource">0x243 · mux 1 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCRIGHT_tempIncarCabinProbe" data-unit="°C" data-decimals="1">
+ <dt>Cabin probe temperature<span class="telemetrySource">0x2B3 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCRIGHT_tempIncarCabinMid" data-unit="°C" data-decimals="1">
+ <dt>Mid-cabin temperature<span class="telemetrySource">0x2B3 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCRIGHT_tempIncarCabinDeep" data-unit="°C" data-decimals="1">
+ <dt>Deep cabin temperature<span class="telemetrySource">0x70B · mux 8 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+</dl>
+</details>
+<details class="card telemetryDetails">
+<summary>Driving and chassis</summary>
+<dl>
+<div class="telemetryRow" data-signal="UI_odometer" data-unit="km" data-decimals="1">
+ <dt>UI odometer<span class="telemetrySource">0x5F3 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="UI_ratedRange" data-unit="mi" data-decimals="0">
+ <dt>Rated range<span class="telemetrySource">0x33A · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="UI_whpm" data-unit="Wh/mi" data-decimals="0">
+ <dt>Rated consumption<span class="telemetrySource">0x33A · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="SCCM_steeringAngleSpeed" data-unit="°/s" data-decimals="1">
+ <dt>Steering speed<span class="telemetrySource">0x129 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DI_accelPedalPos" data-unit="%" data-decimals="1">
+ <dt>Accelerator pedal position<span class="telemetrySource">0x118 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DI_brakePedalState" data-unit="0/1" data-decimals="0">
+ <dt>Brake pedal state<span class="telemetrySource">0x118 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DI_brakeFLTemp" data-unit="°C" data-decimals="0">
+ <dt>Front-left brake temperature estimate<span class="telemetrySource">0x3FE · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DI_brakeFRTemp" data-unit="°C" data-decimals="0">
+ <dt>Front-right brake temperature estimate<span class="telemetrySource">0x3FE · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DI_brakeRLTemp" data-unit="°C" data-decimals="0">
+ <dt>Rear-left brake temperature estimate<span class="telemetrySource">0x3FE · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="DI_brakeRRTemp" data-unit="°C" data-decimals="0">
+ <dt>Rear-right brake temperature estimate<span class="telemetrySource">0x3FE · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCLEFT_frontRideHeight" data-unit="mm" data-decimals="0">
+ <dt>Front ride-height sensor<span class="telemetrySource">0x3E2 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCLEFT_rearRideHeight" data-unit="mm" data-decimals="0">
+ <dt>Rear ride-height sensor<span class="telemetrySource">0x3E2 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+</dl>
+</details>
+<details class="card telemetryDetails">
+<summary>Body electronics</summary>
+<dl>
+<div class="telemetryRow" data-signal="VCFRONT_sleepCurrent" data-unit="mA" data-decimals="3">
+ <dt>Sleep current sample<span class="telemetrySource">0x2E1 · mux 1 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCFRONT_headlampLeftFanStatus" data-unit="0/1" data-decimals="0">
+ <dt>Left headlamp fan status<span class="telemetrySource">0x2E1 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VCFRONT_headlampRightFanStatus" data-unit="0/1" data-decimals="0">
+ <dt>Right headlamp fan status<span class="telemetrySource">0x2E1 · mux 0 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VC_leftHeadlampCurrentVerticalPo" data-unit="steps" data-decimals="0">
+ <dt>Left headlamp vertical position<span class="telemetrySource">0x709 · mux 3 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+<div class="telemetryRow" data-signal="VC_rightHeadlampCurrentVerticalP" data-unit="steps" data-decimals="0">
+ <dt>Right headlamp vertical position<span class="telemetrySource">0x709 · mux 3 · VEH</span></dt>
+ <dd><span class="telemetryReading">—</span><span class="telemetryState">No sample</span></dd>
+</div>
+</dl>
+</details>
+<details class="card telemetryCatalog">
+<summary>Scan My Tesla signals awaiting decoding</summary>
+<p class="telemetryCatalogNote">Signal names follow the project’s Scan My Tesla reference. Availability varies with vehicle, firmware and CAN wiring.</p>
+<section>
+ <h3>Signal statistics</h3>
+ <ul>
+  <li>Signals defined <span class="telemetrySource">个</span></li>
+  <li>Signals received <span class="telemetrySource">个</span></li>
+  <li>Packets per second <span class="telemetrySource">包/秒</span></li>
+ </ul>
+</section>
+<section>
+ <h3>Pack voltage and current</h3>
+ <ul>
+  <li>Max pack voltage <span class="telemetrySource">V</span></li>
+  <li>Min pack voltage <span class="telemetrySource">V</span></li>
+ </ul>
+</section>
+<section>
+ <h3>SOC, capacity and health</h3>
+ <ul>
+  <li>SOC <span class="telemetrySource">%</span></li>
+  <li>SOC expected <span class="telemetrySource">%</span></li>
+  <li>Discharge cycles / Charge cycles <span class="telemetrySource">次</span></li>
+  <li>Birthday year/month/day/hour/minute</li>
+ </ul>
+</section>
+<section>
+ <h3>Energy and consumption</h3>
+ <ul>
+  <li>Full pack when new <span class="telemetrySource">kWh</span></li>
+  <li>Usable <span class="telemetrySource">kWh</span></li>
+  <li>Energy <span class="telemetrySource">kWh</span></li>
+  <li>Regenerated <span class="telemetrySource">kWh</span></li>
+  <li>Discharge / Charge / Stationary <span class="telemetrySource">kWh</span></li>
+  <li>Consumption <span class="telemetrySource">Wh/km</span></li>
+  <li>Avg consumption <span class="telemetrySource">Wh/km</span></li>
+ </ul>
+</section>
+<section>
+ <h3>Power</h3>
+ <ul>
+  <li>Max charge power <span class="telemetrySource">kW</span></li>
+  <li>Max charge power neg <span class="telemetrySource">kW</span></li>
+ </ul>
+</section>
+<section>
+ <h3>Drive units</h3>
+ <ul>
+  <li>F torque / R torque <span class="telemetrySource">Nm</span></li>
+  <li>F RPM / R RPM <span class="telemetrySource">RPM</span></li>
+ </ul>
+</section>
+<section>
+ <h3>Thermal management</h3>
+ <ul>
+  <li>A/C compressor duty <span class="telemetrySource">%</span></li>
+  <li>Regen % <span class="telemetrySource">%</span></li>
+ </ul>
+</section>
+<section>
+ <h3>Driving</h3>
+ <ul>
+  <li>Distance <span class="telemetrySource">km</span></li>
+  <li>Integrated distance <span class="telemetrySource">m</span></li>
+  <li>Ideal range / Full ideal range <span class="telemetrySource">km</span></li>
+  <li>Accuracy <span class="telemetrySource">s</span></li>
+  <li>0–30 … 0–250，100–200，45–65，60–100，80–120 <span class="telemetrySource">s</span></li>
+ </ul>
+</section>
+<section>
+ <h3>Steering, braking, suspension and other</h3>
+ <ul>
+  <li>Rr/Fr torque bias <span class="telemetrySource">%</span></li>
+  <li>Front ride height / Rear ride height <span class="telemetrySource">mm</span></li>
+  <li>Series/Parallel <span class="telemetrySource">%</span></li>
+ </ul>
+</section>
+</details>
 </main>
 <main class="page" data-page="devices">
 <div class="pageTitle">Devices</div><div class="pageSub">S3XY Buttons paired directly to P4-CAN.</div>
@@ -862,7 +1617,7 @@ body.p4-2027 #preheatRaw .listkey{overflow-wrap:anywhere}
 </div></section>
 
 
-<nav aria-label="Dashboard" class="bottomnav labHidden devicesHidden actionsHidden" id="bottomNav"><button class="navbtn active" data-page="home">Home</button><button class="navbtn hiddenByProfile" data-page="devices" id="devicesNavBtn">Devices</button><button class="navbtn" data-page="settings">Settings</button></nav>
+<nav aria-label="Dashboard" class="bottomnav labHidden devicesHidden actionsHidden" id="bottomNav"><button class="navbtn active" data-page="home">Home</button><button class="navbtn" type="button" data-page="telemetry">Telemetry</button><button class="navbtn hiddenByProfile" data-page="devices" id="devicesNavBtn">Devices</button><button class="navbtn" data-page="settings">Settings</button></nav>
 <div class="sheetback" id="sheetback"></div>
 <section class="sheet" id="actionSheet"><div class="handle"></div><div class="sheett" id="actionSheetTitle">Choose Action</div><div class="sheets" id="actionSheetSub">Select what this button gesture should do.</div><div class="actionSheetList" id="actionChoices"></div><button class="sheetCancel" id="actionCancel">Cancel</button></section>
 <div class="sheetback selectSheetBack" id="selectSheetBack"></div>
@@ -1240,7 +1995,7 @@ async function dashboardFetch(url,options){
 }
 function tuHidePanel(p,dir){if(!p.classList.contains('show'))return;if(p.id==='panelDiag')setDiagSection('');p.classList.remove('show');p.dataset.nav=dir;p.classList.add('closing');const done=()=>{p.classList.remove('closing');delete p.dataset.nav};p.addEventListener('animationend',done,{once:true});setTimeout(done,300)}
 function tuHideAllPanels(dir){document.querySelectorAll('.panel.show').forEach(p=>tuHidePanel(p,dir))}
-function showPage(name){if(name==='devices'&&!s3xyEnabled)name='settings';currentPage=name;if(name==='settings')settingsLiteValid=false;tuHideAllPanels('back');window.scrollTo({top:0,left:0,behavior:'auto'});document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.dataset.page===name));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));window.scrollTo(0,0);setTimeout(()=>{if(typeof forcePoll==='function')forcePoll()},0)}
+function showPage(name){if(currentPage==='telemetry'&&name!=='telemetry')resetTelemetry();if(name==='devices'&&!s3xyEnabled)name='settings';currentPage=name;if(name==='settings')settingsLiteValid=false;tuHideAllPanels('back');window.scrollTo({top:0,left:0,behavior:'auto'});document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.dataset.page===name));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));window.scrollTo(0,0);setTimeout(()=>{if(typeof forcePoll==='function')forcePoll()},0)}
 document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
 $('homeS3xy').closest('.metric').style.cursor='pointer';$('homeS3xy').closest('.metric').onclick=()=>showPage('devices');
 function tuPollAfterMotion(el){let done=false;const finish=()=>{if(done)return;done=true;if(el?.id==='panelDiag'&&activeDiagBody()){pollTick(false);return}if(typeof forcePoll==='function')forcePoll()};if(!el){setTimeout(finish,0);return}el.addEventListener('animationend',finish,{once:true});setTimeout(finish,340)}
@@ -2374,6 +3129,148 @@ setInterval(()=>{
   if(preheatSaved&&preheatSaved.packSeen===true)renderPreheatBms(preheatSaved);
 },3000);
 if($('countryOverrideMode'))$('countryOverrideMode').onchange=()=>updateCountryOverrideMode('countryMode');if($('countryMapMode'))$('countryMapMode').onchange=()=>updateCountryOverrideMode('mapMode');
+const telemetryPage=document.querySelector('.page[data-page="telemetry"]');
+const telemetryRows=Array.from(telemetryPage.querySelectorAll('[data-signal]'));
+let telemetryRequest=null;
+const telemetryCellGrid=$('telemetryCellGrid');
+const telemetryCellMeta=$('telemetryCellMeta');
+const telemetryModuleLayout=$('telemetryModuleLayout');
+const telemetryModuleProfile=$('telemetryModuleProfile');
+const telemetryModuleNote=$('telemetryModuleNote');
+const telemetryModuleTable=$('telemetryModuleTable');
+const telemetryModuleRows=Array.from(telemetryModuleTable.tBodies[0].rows);
+const telemetryModuleStorageKey='p4canTelemetryModuleLayout';
+let lastTelemetryCells=[];
+try{
+ const saved=localStorage.getItem(telemetryModuleStorageKey);
+ if(Array.from(telemetryModuleLayout.options).some(option=>option.value===saved))telemetryModuleLayout.value=saved;
+}catch(e){}
+telemetryModuleLayout.addEventListener('change',()=>{
+ try{localStorage.setItem(telemetryModuleStorageKey,telemetryModuleLayout.value)}catch(e){}
+ showTelemetryModules(lastTelemetryCells);
+ renderTelemetryCellGrid(lastTelemetryCells);
+});
+function telemetryModuleSizes() {
+ return telemetryModuleLayout.selectedOptions[0].dataset.sizes.split(',').map(Number);
+}
+function showTelemetryModules(values) {
+ const option=telemetryModuleLayout.selectedOptions[0];
+ const sizes=telemetryModuleSizes();
+ const limit=sizes.reduce((total,size)=>total+size,0);
+ const supported=values.length<=limit;
+ telemetryModuleProfile.textContent=option.dataset.vehicle;
+ telemetryModuleTable.hidden=!supported;
+ telemetryModuleNote.textContent=supported?telemetryModuleNote.dataset.layout:
+  telemetryModuleNote.dataset.unsupported.replace('{seen}',values.length).replace('{limit}',limit);
+ if(!supported)return;
+ let offset=0;
+ telemetryModuleRows.forEach((row,index)=>{
+  const size=sizes[index];
+  const end=offset+size;
+  const samples=values.slice(offset,end).filter(Number.isFinite);
+  const min=samples.length?Math.min(...samples):null;
+  const max=samples.length?Math.max(...samples):null;
+  row.cells[0].querySelector('small').textContent='#'+(offset+1)+'–'+end;
+  row.cells[1].textContent=samples.length+' / '+size;
+  row.cells[2].textContent=min===null?'—':min.toFixed(4);
+  row.cells[3].textContent=max===null?'—':max.toFixed(4);
+  row.cells[4].textContent=samples.length>1?((max-min)*1000).toFixed(1):'—';
+  offset=end;
+ });
+}
+showTelemetryModules(lastTelemetryCells);
+function showTelemetryCells(input) {
+ const values=Array.isArray(input)?input.slice(0,108):[];
+ if(values.length===lastTelemetryCells.length&&values.every((value,index)=>value===lastTelemetryCells[index]))return;
+ lastTelemetryCells=values;
+ showTelemetryModules(values);
+ renderTelemetryCellGrid(values);
+}
+function renderTelemetryCellGrid(values) {
+ const layoutSize=telemetryModuleSizes().reduce((total,size)=>total+size,0);
+ const slotCount=values.length?Math.max(values.length,layoutSize):0;
+ const valid=values.filter(Number.isFinite);
+ const visible=valid.length;
+ const average=visible>1?valid.reduce((sum,value)=>sum+value,0)/visible:null;
+ telemetryCellMeta.textContent=slotCount?
+  visible+' / '+slotCount+' '+telemetryPage.dataset.cellCoverage:telemetryPage.dataset.missing;
+ if(telemetryCellGrid.childElementCount!==slotCount){
+  const tiles=Array.from({length:slotCount},(_,index)=>{
+   const tile=document.createElement('div');
+   tile.className='telemetryBrick';
+   const label=tile.appendChild(document.createElement('small'));
+   label.textContent='#'+(index+1);
+   tile.appendChild(document.createElement('span'));
+   return tile;
+  });
+  telemetryCellGrid.replaceChildren(...tiles);
+ }
+ Array.from(telemetryCellGrid.children).forEach((tile,index)=>{
+  const value=values[index];
+  const reading=tile.lastElementChild;
+  const hasVoltage=Number.isFinite(value);
+  const label=hasVoltage?value.toFixed(4)+' V':'—';
+  if(reading.textContent!==label)reading.textContent=label;
+  if(!hasVoltage||average===null){
+   tile.removeAttribute('data-deviation');
+   tile.style.removeProperty('--brick-hue');
+   tile.removeAttribute('title');
+   return;
+  }
+  const deltaMv=Math.abs(value-average)*1000;
+  // Green at 0 mV, yellow at 10 mV, red at 30 mV and above.
+  const hue=deltaMv<=10?130-(130-52)*deltaMv/10:52*Math.max(0,(30-deltaMv)/20);
+  tile.setAttribute('data-deviation','');
+  tile.style.setProperty('--brick-hue',hue.toFixed(2));
+  tile.title=telemetryCellGrid.dataset.deviationLabel+' '+deltaMv.toFixed(1)+' mV';
+ });
+}
+function showTelemetry(signals, status, cells) {
+ showTelemetryCells(cells);
+ const labels=telemetryPage.dataset;
+ const statusNode=$('telemetryStatus');
+ if(statusNode.textContent!==labels[status])statusNode.textContent=labels[status];
+ for(const row of telemetryRows){
+  const signal=signals?.[row.dataset.signal];
+  const hasAge=Number.isInteger(signal?.ageMs)&&signal.ageMs>=0;
+  const live=hasAge&&Number.isFinite(signal.value);
+  const state=live?'live':hasAge?'expired':status==='failed'?'failed':'missing';
+  row.dataset.state=state;
+  const text=live?signal.value.toFixed(Number(row.dataset.decimals))+(row.dataset.unit?' '+row.dataset.unit:''):'—';
+  const reading=row.querySelector('.telemetryReading');
+  if(reading.textContent!==text)reading.textContent=text;
+  const freshness=row.querySelector('.telemetryState');
+  const label=state==='expired'?labels.expired+' · '+Math.floor(signal.ageMs/1000)+' s':labels[state];
+  if(freshness.textContent!==label)freshness.textContent=label;
+ }
+}
+function resetTelemetry() {
+ telemetryRequest?.abort();
+ telemetryRequest=null;
+ showTelemetry(null,'waiting');
+}
+async function fetchTelemetry() {
+ if(telemetryRequest)return;
+ const controller=new AbortController();
+ telemetryRequest=controller;
+ const timeout=setTimeout(()=>controller.abort(),2500);
+ const active=()=>telemetryRequest===controller&&currentPage==='telemetry'&&!document.hidden&&!otaUploading&&!downloadInProgress;
+ try{
+  const response=await dashboardFetch('/api/telemetry',{cache:'no-store',signal:controller.signal});
+  if(!response.ok)throw Error('Telemetry HTTP '+response.status);
+  const data=await response.json();
+  if(!data?.signals||typeof data.signals!=='object'||Array.isArray(data.signals))throw Error('Invalid telemetry response');
+  if(active()){
+   const hasLive=Object.values(data.signals).some(sample=>Number.isFinite(sample?.value)&&Number.isInteger(sample.ageMs)&&sample.ageMs>=0);
+   showTelemetry(data.signals,hasLive?'connected':'waiting',data.cells);
+  }
+ }catch(error){
+  if(active())showTelemetry(null,'failed');
+ }finally{
+  clearTimeout(timeout);
+  if(telemetryRequest===controller)telemetryRequest=null;
+ }
+}
 const pollLast={driverMonitoringRecovery:0,isaSuppressionRecovery:0,nag:0,blink:0,sum:0,sys:0,s3:0,ulc:0,autoLc:0,country:0,r79:0,humanLab:0,pedalMap:0,driverMon:0,summonHeartbeat:0,homeSnap:0,labSnap:0,settingsSnap:0,heartbeat:0};
 function activePanelId(){return document.querySelector('.panel.show')?.id||''}
 function pollDue(k,ms,fn,now,force=false){if(force||now-(pollLast[k]||0)>=ms){pollLast[k]=now;fn()}}
@@ -2407,6 +3304,7 @@ function pollTick(force=false){
   return;
  }
  if(currentPage==='home')pollDue('homeSnap',dashboardPollMs,()=>fetchHomeSnapshot(force),now,force);
+ else if(currentPage==='telemetry')pollDue('telemetry',1000,fetchTelemetry,now,force);
  else if(currentPage==='devices')pollDue('s3',900,fetchS3,now,force);
 
  else if(currentPage==='settings'){
@@ -2447,7 +3345,7 @@ if(window.visualViewport)visualViewport.addEventListener('resize',()=>{
   viewportRestoreTimer=setTimeout(()=>{restoreViewportScroll();viewportResizeActive=false},120);
 });
 window.addEventListener('blur',rememberViewportScroll);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){invalidateDiagSelection();rememberViewportScroll()}else{setTimeout(restoreViewportScroll,80);forcePoll()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(currentPage==='telemetry')resetTelemetry();invalidateDiagSelection();rememberViewportScroll()}else{setTimeout(restoreViewportScroll,80);forcePoll()}});
 function renderHeartbeatSnapshot(){const s=lastSys;if(!s)return;if(!$('sysHeartbeatCause'))return;$('sysHeartbeatCause').textContent=s.canTaskHeartbeatLastCauseName||'NONE';$('sysHeartbeatAge').textContent=Number(s.canTaskHeartbeatLastCause)>0?(fmtMs(s.canTaskHeartbeatLastAgeAms)+' / '+fmtMs(s.canTaskHeartbeatLastAgeBms)):'—';$('sysHeartbeatCounts').textContent=(s.canTaskHeartbeatTimeoutCountA||0)+' / '+(s.canTaskHeartbeatTimeoutCountB||0)+' / '+(s.canTaskHeartbeatTimeoutCountBoth||0)}
 setInterval(()=>{if(universalBootReady){pollTick(false);renderHeartbeatSnapshot()}},250);
 </script>
