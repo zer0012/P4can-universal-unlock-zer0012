@@ -121,6 +121,7 @@ P4-CAN Universal 是一款运行在 **ESP32-P4** 上的特斯拉车辆 CAN 总�
 | `lightingTask` | lighting | 1 | 4096 | 0 | [.ino:L305](file:///d:/P4can-universal-unlock/P4-CAN-Universal-v3.35.3.ino#L305) |
 | `webTask` | web | 1 | 8192 | 0 | [.ino:L318](file:///d:/P4can-universal-unlock/P4-CAN-Universal-v3.35.3.ino#L318) |
 | `s3xyMapperTask` | s3xyMap | 1 | 8192 | 0 | [.ino:L328](file:///d:/P4can-universal-unlock/P4-CAN-Universal-v3.35.3.ino#L328) |
+| `keyboardTask` | bleKeyboard | 1 | 8192 | 0 | [ble_keyboard.h](file:///d:/P4can-universal-unlock/ble_keyboard.h) |
 | `canUsbTask` | usbCAN | 1 | 4096 | — | [can_usb_logger.h:L64](file:///d:/P4can-universal-unlock/can_usb_logger.h#L64) |
 | Arduino `loop()` | — | 1 | — | 0 | [.ino:L343](file:///d:/P4can-universal-unlock/P4-CAN-Universal-v3.35.3.ino#L343)（仅心跳日志，`vTaskDelay(1000)`） |
 
@@ -263,7 +264,7 @@ enum P4CanBus : uint8_t { P4_BODY = 0, P4_CHASSIS = 1, P4_PARTY = 2, P4_CAN_COUN
 
 #### USB CAN 日志
 
-[can_usb_logger.h](file:///d:/P4can-universal-unlock/can_usb_logger.h) / [_pure.h](file:///d:/P4can-universal-unlock/can_usb_logger_pure.h) / [_task.h](file:///d:/P4can-universal-unlock/can_usb_logger_task.h)：通过 USB CDC（硬件 CDC/JTAG + CDC on boot 是硬性要求，见 [.ino:L35-L37](file:///d:/P4can-universal-unlock/P4-CAN-Universal-v3.35.3.ino#L35-L37)）把 CAN 流量以固定协议帧导出到 PC，固定 512 帧队列（[can_usb_logger.h:L6-L17](file:///d:/P4can-universal-unlock/can_usb_logger.h#L6-L17)）。诊断模式必须关闭以保持协议帧边界。
+[can_usb_logger.h](file:///d:/P4can-universal-unlock/can_usb_logger.h) / [_pure.h](file:///d:/P4can-universal-unlock/can_usb_logger_pure.h) / [_task.h](file:///d:/P4can-universal-unlock/can_usb_logger_task.h)：通过 USB CDC（硬件 CDC/JTAG + CDC on boot 是硬性要求，见 [.ino:L35-L37](file:///d:/P4can-universal-unlock/P4-CAN-Universal-v3.35.3.ino#L35-L37)）把 CAN 流量以固定协议帧导出到 PC，固定 512 帧队列（[can_usb_logger.h:L6-L17](file:///d:/P4can-universal-unlock/can_usb_logger.h#L6-L17)）。诊断模式必须关闭以保持协议帧边界。果云板图片把 USB-C 标为 CH343 串口烧录；该口是否连接到 P4 的 GPIO24/25 原生 USB 尚无原理图证实，不能保证现有 `Serial` 日志从 USB-C 输出。 [板卡记录](BOARD_HARDWARE.md)
 
 ### 4.5 车辆逻辑层
 
@@ -305,6 +306,8 @@ OTA 端点：`/update`（POST，带 `httpOtaUpload` 上传回调 + `httpOtaFinis
 ### 4.7 BLE 与安全层
 
 S3XY 按键通过 BLE 连接，支持多设备注册、自动重连、安全配对。
+
+`ble_keyboard.h` 用独立的 `bleKeyboard` 任务管理一把 BLE HID Boot 键盘（HID 服务 0x1812、Boot Keyboard Input 0x2A22）。键盘开关、自动重连、地址及最多 24 条 HID usage／修饰键动作绑定存于独立的 `blekbd` NVS；按下沿进入键盘自己的动作队列，由 `keyboard_actions.h` 派发车辆动作。独立的 `/keyboard` 页面和 `/keyboard.js` 只调用 `/api/keyboard/*`，包括 `enable`、`disable`、`auto`、`stats`、`scan`、`pair`、`connect`、`forget`、`binding` 和 `learn`。S3XY 与键盘仅通过共用 C6 BLE Host 的互斥锁串行化扫描、配对和连接；S3XY 重置保留键盘配对与绑定。需要配对码或只提供 HID Report Protocol 的键盘尚不支持；实板兼容性待验证。
 
 | 文件 | 职责 |
 | --- | --- |
@@ -626,12 +629,12 @@ P4-CAN-Universal-v3.35.3.ino
 按 [README.md:L86-L105](file:///d:/P4can-universal-unlock/README.md#L86-L105)：
 
 - Board：`ESP32P4 Dev Module`
-- Flash size：`16MB (128Mb)`，对应果云 ESP32-P4-WIFI6 的 16 MiB Flash
+- Flash size：`16MB (128Mb)`，对应当前果云 ESP32-P4-WIFI6 V1.3 的 16 MiB 外置 Flash；板卡器件和 USB 限制见 [BOARD_HARDWARE.md](BOARD_HARDWARE.md)
 - Partition scheme：`app3M_fat9M_16MB`（两个 3 MiB OTA 应用槽，9.875 MiB FAT 分区）
 - PSRAM：enabled
 - USB mode：Hardware CDC/JTAG
 - CDC on boot：enabled
-- Chip variant：根据芯片Revision选 `postv3`（V3.X）或 `prev3`（V1.X）
+- Chip variant：用户提供的 V1.3 板卡说明指向 `prev3`（V1.X）；仍应以实物 P4 芯片 Revision 核实，V3.X 才选 `postv3`
 
 postv3 FQBN：
 ```
@@ -1148,10 +1151,11 @@ Model 3 与 Model Y 的公开 `2026.26.6.5` BMS 路由表都列出以下帧；�
 - 当前 `v3.35.3` 源码已包含中英文车辆遥测页面。页面打开时每 **1,000 ms** 读取一次 `GET /api/telemetry`。后台独立接收和缓存适用车型的 CAN 信号，页面通过该接口读取已有快照。已实现和待验证的各字段见 [第 14.14–14.16 节](#1414-车辆遥测页面)。
 - 单体电压明细最多显示 **108 个电压采样位置**，按已收到的有效最高编号扩展。每块背景由该位置电压偏离当前有效样本均值的绝对值决定，接近均值为绿色，偏差变大时过渡到黄色和红色。缺测位置显示空值。
 - 明细下方的模组压差支持手动选择 **25 + 28 + 28 + 25**、**26 + 28 + 28 + 26**、**23 + 25 + 25 + 23** 和 **24 + 24 + 24 + 24**。每组显示有效读数的最高电压减最低电压，单位为 mV。车型标签是选型参考，按实车电池包结构选择。  [车型标签和分组范围](#1414-车辆遥测页面)
-- 开源 CAN 定义比对结果已补充到 Wiki。新增候选还需按车型、软件版本和网关可见性用实车数据核对。USB 有线小键盘作为方案讨论，当前待实现 USB Host/HID 接入。 [三路 CAN 只读采集候选](#1416-三路-can-只读采集候选)
+- 开源 CAN 定义比对结果已补充到 Wiki。新增候选还需按车型、软件版本和网关可见性用实车数据核对。USB 有线小键盘作为方案讨论，当前待实现 USB Host/HID 接入。果云板图片已确认 GPIO26/27 引出，但它们现被 CAN3 占用；若使用全速 USB Host，须迁移 CAN3 接线与配置。P4 高速 USB OTG 的专用数据脚是否引出、Host 5 V 供电路径仍待果云原理图确认，不能套用其他厂家接口。 [板卡硬件记录](BOARD_HARDWARE.md) · [三路 CAN 只读采集候选](#1416-三路-can-只读采集候选)
 
 ### 果云 ESP32-P4-WIFI6 的 16 MiB 构建
 
+- 用户提供的果云 V1.3 产品说明列出 ESP32-P4NRW32（32 MiB PSRAM）、ESP32-C6-MINI-1-N4 和 16 MiB 外置 Flash。销售文字写 W25Q128FVSIQ，接口图却标 GD25Q128，具体品牌/料号须看实板；32 MiB 是 PSRAM，不是当前 Flash 容量。 [板卡硬件记录](BOARD_HARDWARE.md)
 - Arduino IDE、PowerShell 批量脚本和 Python 发布入口统一选择 `FlashSize=16M` 与 `PartitionScheme=app3M_fat9M_16MB`，同时启用 PSRAM。该布局含两个各 **3 MiB** 的 OTA 槽和 **9.875 MiB** 的 FAT 分区。网页作为 gzip 资源编入应用，配置保存在 NVS。 [构建设置](README.md#build) · [PowerShell 构建脚本](Compile-P4-Variants.ps1) · [Python 发布入口](tools/build_p4.py)
 - Arduino-ESP32 **3.3.12** 下，中英文、`REV1.X` 和 `REV3.X` 共四个变体均已编译通过。四份整片镜像都为 **16,777,216 字节**，已检查镜像中的分区表和各自的应用大小。简体中文 `REV1.X` 应用为 **1,578,592 字节**，约占一个 OTA 槽的 **50.2%**。
 - 测试构建测得静态数据 RAM 为 **161,480 字节**。Flash 占用较多的部分包括项目自身代码及资源、ESP-Hosted、BLE 和 lwIP。静态 RAM 占用较大的缓冲区包括 CAN 诊断日志和 USB CAN 日志队列。验证范围为构建、打包和镜像检查。启动、Wi-Fi、CAN 与 OTA 仍需上板验证，运行时可通过 `/api/system/stats?section=memory` 查看内部 RAM 与 PSRAM 的剩余量。

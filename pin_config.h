@@ -1,5 +1,7 @@
 #pragma once
-// Waveshare ESP32-P4-WIFI6, P4 revision 1.X->3.2, C6/C5 ESP-Hosted over SDIO.
+// Guoyun Technology ESP32-P4-WIFI6 V1.3: ESP32-P4NRW32 (32 MiB PSRAM),
+// ESP32-C6-MINI-1-N4 over SDIO, and 16 MiB external flash. Board identity
+// comes from the owner-supplied product information; see BOARD_HARDWARE.md.
 #define CAN_BODY_TX 20
 #define CAN_BODY_RX 21
 #define CAN_CHASSIS_TX 50

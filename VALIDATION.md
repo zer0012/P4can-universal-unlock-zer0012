@@ -466,7 +466,7 @@ No controller/C6 flash, serial-device access, live CAN transmission, physical BL
 
 # Validation P4-CAN — 25 octobre 2026
 
-Cible : Waveshare ESP32-P4-WIFI6, silicium 3.2, ESP32-C6 avec ESP-Hosted déjà installé.
+Cible historique : ESP32-P4-WIFI6, silicium 3.2, ESP32-C6 avec ESP-Hosted déjà installé. L'ancienne attribution à Waveshare était incorrecte pour la carte actuelle, identifiée séparément comme Guoyun V1.3 dans BOARD_HARDWARE.md ; cette validation historique ne prouve pas la révision de la carte actuelle.
 
 ## Correctif net2 : réseau et absence de RX signalée
 

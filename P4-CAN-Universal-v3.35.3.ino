@@ -36,6 +36,7 @@
 #error "USB CAN logger requires Hardware CDC and JTAG with CDC on boot"
 #endif
 #include "index_html.h"
+#include "keyboard_html.h"
 #include "lab_fonts.h"
 #include "dashboard_icon.h"
 #include "p4_twai_diag.h"
@@ -88,6 +89,8 @@
 #include "can_research_capture.h"
 #include "driver_monitor_capture.h"
 #include "s3xy_ble.h"
+#include "keyboard_actions.h"
+#include "ble_keyboard.h"
 #include "can_core.h"
 #include "can_busoff_persistence.h"
 #include "vehicle_logic.h"
@@ -197,6 +200,11 @@ void setup() {
     P4CAN_SERIAL_PRINTLN("CAN TX recovery barrier allocation failed! Rebooting...");
     restartP4CanSafely();
   }
+  bleOperationMutex = xSemaphoreCreateMutex();
+  if (!bleOperationMutex) {
+    P4CAN_SERIAL_PRINTLN("BLE operation mutex allocation failed! Rebooting...");
+    restartP4CanSafely();
+  }
 
   // No valid profile means fail-closed setup mode: Wi-Fi/Web/OTA/profile
   // selection only. CAN controllers, CAN tasks, recovery supervisor and BLE
@@ -240,6 +248,7 @@ void setup() {
   countryOverrideCfgLoad();
   r79CfgLoad();
   s3xyAutoLoadConfig();
+  keyboardLoadConfig();
   nvsSchemaFinalize();
   canBusOffPersistenceLoad();
   preheatMenuLoad();
@@ -322,10 +331,9 @@ void setup() {
     restartP4CanSafely();
   }
 
-  // S3XY BLE task runs independently on core 0. If Bluetooth Master is OFF it
-  // never initializes BLEDevice at all. If ON, the mapper remains lazy with no
-  // saved target and auto-initializes for saved targets or explicit commands.
-  if (s3xyBluetoothEnabled) {
+  // The shared C6 BLE host starts when either S3XY or the keyboard is enabled.
+  // The keyboard has a separate task, command queue and action queue.
+  if (s3xyBluetoothEnabled || keyboardIsEnabled()) {
     BaseType_t retS3xy = xTaskCreatePinnedToCore(s3xyMapperTask, "s3xyMap", 8192, nullptr, 1, &s3xyTaskHandle, 0);
     if (retS3xy != pdPASS) {
       P4CAN_SERIAL_PRINTF("S3XY mapper task creation failed: %d\n", retS3xy);
@@ -334,6 +342,14 @@ void setup() {
   } else {
     s3xyTaskHandle = nullptr;
     P4CAN_SERIAL_PRINTLN("S3XY: OFF · BLE task not started");
+  }
+  if (keyboardIsEnabled()) {
+    BaseType_t retKeyboard = xTaskCreatePinnedToCore(keyboardTask, "bleKeyboard", 8192,
+                                                     nullptr, 1, &keyboardTaskHandle, 0);
+    if (retKeyboard != pdPASS) {
+      keyboardTaskHandle = nullptr;
+      P4CAN_SERIAL_PRINTF("Keyboard task creation failed: %d\n", retKeyboard);
+    }
   }
 
   P4CAN_SERIAL_PRINTLN("BOOT OK");

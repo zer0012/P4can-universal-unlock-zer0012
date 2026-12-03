@@ -230,6 +230,16 @@ struct S3xyCommandRequest {
 // Providing the prototype explicitly here keeps it after the type declaration.
 static bool s3xyTakeCommand(S3xyCommandRequest &out);
 static void s3xyBestEffortRemoveBond(const char *address);
+// The C6 host is shared. Keyboard state and commands live in ble_keyboard.h.
+static bool keyboardIsEnabled();
+static BLEClient *keyboardClientPointer();
+static void keyboardRuntimeStopped();
+static SemaphoreHandle_t bleOperationMutex = nullptr;
+static bool bleOperationBegin() {
+  if (!bleOperationMutex) return false;
+  return xSemaphoreTake(bleOperationMutex, portMAX_DELAY) == pdTRUE;
+}
+static void bleOperationEnd() { xSemaphoreGive(bleOperationMutex); }
 
 static portMUX_TYPE s3xyMux = portMUX_INITIALIZER_UNLOCKED;
 static S3xyDeviceSlot s3xyDevices[S3XY_MAX_DEVICES] = {};
@@ -1402,6 +1412,7 @@ class S3xyAdvertisedCallbacks : public BLEAdvertisedDeviceCallbacks {
     target[sizeof(target)-1] = '\0';
     portEXIT_CRITICAL(&s3xyMux);
 
+
     if (mode == S3XY_SCAN_REGISTRY_BATCH) {
       const int foundSlot = s3xyFindSlotByAddress(addr);
       bool eligible = false;
@@ -1561,7 +1572,7 @@ class S3xyAdvertisedCallbacks : public BLEAdvertisedDeviceCallbacks {
 static S3xyAdvertisedCallbacks s3xyAdvertisedCallbacks;
 
 static bool s3xyMapperInit() {
-  if (!s3xyBluetoothMasterIsEnabled()) return false;
+  if (!s3xyBluetoothMasterIsEnabled() && !keyboardIsEnabled()) return false;
   // The C6 is shared: never initialize BLE while WiFi brings up Hosted.
   if (!p4NetworkAllowsBle()) return false;
   // A failed known-answer calculation blocks pairing for this boot.
@@ -1569,7 +1580,7 @@ static bool s3xyMapperInit() {
   const bool cryptoBlocked = s3xyCryptoChecked && !s3xyCryptoReady;
   portEXIT_CRITICAL(&s3xyMux);
   if (cryptoBlocked) return false;
-  if (!BLEDevice::init("P4-CAN_S3XY_MULTI") || !p4BleSecurityInit()) {
+  if (!BLEDevice::init("P4-CAN_BLE") || !p4BleSecurityInit()) {
     s3xyLogPush(S3XY_LOG_ERROR, "BLE host/security observer initialization failed");
     return false;
   }
@@ -1634,7 +1645,7 @@ static bool s3xyMapperInit() {
   portENTER_CRITICAL(&s3xyMux);
   s3xyBleInitialized = true;
   portEXIT_CRITICAL(&s3xyMux);
-  const int bootBonds = s3xyLocalBondCount();
+  const int bootBonds = s3xyBluetoothMasterIsEnabled() ? s3xyLocalBondCount() : -1;
   const uint8_t registryCount = s3xyRegisteredCount();
   portENTER_CRITICAL(&s3xyMux);
   s3xyBootLocalBondCount = bootBonds;
@@ -1703,7 +1714,7 @@ static void s3xyDisconnectFailedLink(uint8_t slot, uint8_t stateAfter) {
 }
 
 static void s3xyRuntimeShutdown() {
-  BLEClient *clients[S3XY_MAX_DEVICES + 1] = {};
+  BLEClient *clients[S3XY_MAX_DEVICES + 2] = {};
   uint8_t clientCount = 0;
   BLEClient *lastCreated = nullptr;
   bool initialized = false;
@@ -1723,7 +1734,13 @@ static void s3xyRuntimeShutdown() {
   if (s3xyProbeClient) {
     bool duplicate = false;
     for (uint8_t n = 0; n < clientCount; n++) if (clients[n] == s3xyProbeClient) duplicate = true;
-    if (!duplicate && clientCount < S3XY_MAX_DEVICES + 1) clients[clientCount++] = s3xyProbeClient;
+    if (!duplicate && clientCount < S3XY_MAX_DEVICES + 2) clients[clientCount++] = s3xyProbeClient;
+  }
+  BLEClient *keyboardClient = keyboardClientPointer();
+  if (keyboardClient) {
+    bool duplicate = false;
+    for (uint8_t n = 0; n < clientCount; n++) if (clients[n] == keyboardClient) duplicate = true;
+    if (!duplicate && clientCount < S3XY_MAX_DEVICES + 2) clients[clientCount++] = keyboardClient;
   }
   portEXIT_CRITICAL(&s3xyMux);
 
@@ -1750,6 +1767,7 @@ static void s3xyRuntimeShutdown() {
   portENTER_CRITICAL(&s3xyMux);
   s3xyProbeClient = nullptr;
   s3xyLastCreatedClient = nullptr;
+  keyboardRuntimeStopped();
   for (uint8_t i = 0; i < S3XY_MAX_DEVICES; i++) {
     s3xyDevices[i].client = nullptr;
     s3xyDevices[i].connected = false;
@@ -2431,8 +2449,8 @@ static void s3xyBestEffortRemoteUnpair(uint8_t slot) {
   if (ok) vTaskDelay(pdMS_TO_TICKS(100));
 }
 
-static void s3xyBestEffortRemoveBond(const char *address) {
-  if (!s3xyBleInitialized || !s3xyBluetoothMasterIsEnabled()) return;
+static void p4BleSharedRemoveBond(const char *address) {
+  if (!s3xyBleInitialized) return;
   if (!address || !address[0]) return;
 #if defined(CONFIG_BLUEDROID_ENABLED)
   unsigned int b[6] = {};
@@ -2469,6 +2487,10 @@ static void s3xyBestEffortRemoveBond(const char *address) {
 #else
   (void)address;
 #endif
+}
+
+static void s3xyBestEffortRemoveBond(const char *address) {
+  p4BleSharedRemoveBond(address);
 }
 
 // Reuse only a recent, typed address that the discovery filter actually saw.
@@ -2583,44 +2605,6 @@ static void s3xyForgetSlot(uint8_t slot) {
 }
 
 
-static uint16_t s3xyRemoveAllLocalBonds() {
-  uint16_t removed = 0;
-  if (!s3xyBleInitialized || !s3xyBluetoothMasterIsEnabled()) return 0;
-#if defined(CONFIG_BLUEDROID_ENABLED)
-  int devNum = esp_ble_get_bond_device_num();
-  if (devNum <= 0) return 0;
-  esp_ble_bond_dev_t *list = (esp_ble_bond_dev_t *)calloc((size_t)devNum, sizeof(esp_ble_bond_dev_t));
-  if (!list) {
-    s3xyLogPush(S3XY_LOG_ERROR, "reset all: bond list allocation failed");
-    return 0;
-  }
-  int count = devNum;
-  esp_err_t listErr = esp_ble_get_bond_device_list(&count, list);
-  if (listErr == ESP_OK) {
-    for (int i = 0; i < count; i++) {
-      if (esp_ble_remove_bond_device(list[i].bd_addr) == ESP_OK) removed++;
-    }
-  } else {
-#if S3XY_DIAGNOSTICS_ENABLED
-    String d = String("reset all: bond list failed: ") + esp_err_to_name(listErr);
-    s3xyLogPush(S3XY_LOG_ERROR, d.c_str());
-#endif
-  }
-  free(list);
-#elif defined(CONFIG_NIMBLE_ENABLED)
-  const int before = s3xyLocalBondCount();
-  const int rc = ble_store_clear();
-  if (rc == 0 && before > 0) removed = (uint16_t)before;
-  if (rc != 0) {
-#if S3XY_DIAGNOSTICS_ENABLED
-    String d = String("reset all: nimble ble_store_clear rc=") + String(rc);
-    s3xyLogPush(S3XY_LOG_ERROR, d.c_str());
-#endif
-  }
-#endif
-  return removed;
-}
-
 static void s3xyResetAllBluetoothData() {
   while (!prepareCanForMaintenance()) vTaskDelay(pdMS_TO_TICKS(100));
   // This operation intentionally preserves the Bluetooth Master and global
@@ -2677,12 +2661,10 @@ static void s3xyResetAllBluetoothData() {
   }
   vTaskDelay(pdMS_TO_TICKS(S3XY_DISCONNECT_SETTLE_MS));
 
-  // Remove both registry-known bonds and any stale orphan bonds left by old
-  // pairing attempts. The all-bonds pass is available on Bluedroid builds.
+  // Only remove S3XY registry bonds; the keyboard bond belongs to blekbd.
   for (uint8_t i = 0; i < S3XY_MAX_DEVICES; i++) {
     if (addresses[i][0]) s3xyBestEffortRemoveBond(addresses[i]);
   }
-  const uint16_t removedBonds = s3xyRemoveAllLocalBonds();
 
   Preferences reg;
   if (reg.begin("s3xyreg", false)) { P4_CAN_DIAG_NVS_WRITE(2, reg.clear()); reg.end(); }
@@ -2706,7 +2688,7 @@ static void s3xyResetAllBluetoothData() {
 #endif
   portEXIT_CRITICAL(&s3xyMux);
 
-  P4CAN_SERIAL_PRINTF("S3XY: Bluetooth data reset complete; removed bonds=%u; rebooting\n", (unsigned)removedBonds);
+  P4CAN_SERIAL_PRINTLN("S3XY: Bluetooth data reset complete; rebooting");
   vTaskDelay(pdMS_TO_TICKS(500));
   restartP4CanSafely();
 }
@@ -3140,17 +3122,18 @@ static void s3xyMapperTask(void *arg) {
       vTaskDelay(pdMS_TO_TICKS(10));
       continue;
     }
+    if (!bleOperationBegin()) { vTaskDelay(pdMS_TO_TICKS(100)); continue; }
     if (s3xyRuntimeStopIsPending()) {
       s3xyRuntimeShutdown();
+      bleOperationEnd();
       vTaskDelete(nullptr);
       return;
     }
     S3xyCommandRequest cmd = {};
     const bool haveCmd = s3xyTakeCommand(cmd);
     const bool masterEnabled = s3xyBluetoothMasterIsEnabled();
-    // Master ON means the BLE host/controller should really be ON, even with
-    // an empty registry. Master OFF means BLEDevice::init() is never called.
-    const bool needBle = masterEnabled;
+    // Either feature may keep the common C6 BLE host active.
+    const bool needBle = masterEnabled || keyboardIsEnabled();
     if (needBle && !s3xyBleInitialized) {
       s3xyBleInitialized = s3xyMapperInit();
       if (!s3xyBleInitialized) {
@@ -3208,6 +3191,14 @@ static void s3xyMapperTask(void *arg) {
       if (due >= 0) {
         if (s3xyCountPendingAuto() >= 2) s3xyRunBatchAutoReconnect();
         else s3xyRunAutoAttempt((uint8_t)due);
+      }
+    }
+
+    if (!masterEnabled && s3xyBleInitialized) {
+      for (uint8_t i = 0; i < S3XY_MAX_DEVICES; i++) {
+        BLEClient *client = s3xyDevices[i].client;
+        if (client && client->isConnected()) client->disconnect();
+        if (s3xyDevices[i].used) s3xyResetLinkRuntime(i, S3XY_MAP_OFF);
       }
     }
 
@@ -3286,6 +3277,7 @@ static void s3xyMapperTask(void *arg) {
         }
       }
     }
+    bleOperationEnd();
     vTaskDelay(pdMS_TO_TICKS(20));
   }
 }

@@ -160,6 +160,7 @@ static void ulcSnoozeSetResult(const char *text, uint8_t dir, bool accepted);
 static bool ulcSnoozeRequestActive(uint32_t now);
 static void ulcSnoozeFinishRequest();
 static void handleS3xySingleAction();
+static void handleKeyboardCancelAction();
 static bool researchCaptureInit();
 static const char *researchCaptureLabelSlotName(uint8_t slot);
 static bool researchCaptureRequest(uint8_t labelSlot);

@@ -1031,6 +1031,10 @@ static void handleS3xySingleAction() {
       AUTO_BLINKER_CANCEL_SOURCE_S3XY, true);
 }
 
+static void handleKeyboardCancelAction() {
+  (void)handleAutoBlinkerCancelToggle(3u, true);
+}
+
 // 0x3F8 UI_driverAssistControl stock telemetry + controlled LAB overlay.
 // The original frame is never blocked.  When an override is selected, the newest
 // stock 0x3F8 is copied, only the selected field(s) are changed, and one overlay

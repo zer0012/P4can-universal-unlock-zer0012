@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BLE Keyboard · P4-CAN</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui,sans-serif;background:#101721;color:#f2f5fa}
+*{box-sizing:border-box}body{margin:0;padding:24px 14px 56px}main{max-width:720px;margin:auto}
+a{color:#89b9ff;text-decoration:none}header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
+h1{font-size:30px;margin:0 0 5px}h2{font-size:19px;margin:0 0 14px}.sub,.muted{color:#aab8cb}
+.card{background:#1b2635;border:1px solid #334258;border-radius:18px;padding:20px;margin:14px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #334258}
+.row:last-child{border:0}.controls{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
+button,select{font:inherit;border-radius:10px;padding:10px 14px}button{background:#31465e;border:1px solid #50647e;color:#fff;cursor:pointer}
+button.primary{background:#3c81e8;border-color:#3c81e8}button:disabled{opacity:.45;cursor:default}
+select{width:100%;background:#111b29;border:1px solid #50647e;color:#fff;margin:8px 0 12px}
+label{display:block}input[type=checkbox]{width:22px;height:22px;accent-color:#3c81e8}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #334258}
+.item:last-child{border:0}.item small{display:block;color:#aab8cb;margin-top:4px}
+#error{color:#ffb2ad;min-height:22px}.key{font-weight:700;color:#9cc6ff}
+</style></head><body><main>
+<header><a href="/" data-zh="← 返回仪表盘">← Dashboard</a><a href="/keyboard?lang=zh" id="languageLink">中文</a></header>
+<h1 data-zh="蓝牙键盘">BLE Keyboard</h1><p class="sub" data-zh="独立管理键盘连接、自动重连与按键绑定。">Manage keyboard connection, reconnection and key bindings.</p>
+<section class="card"><h2 data-zh="连接">Connection</h2>
+<div class="row"><label for="enabled" data-zh="启用键盘">Enable keyboard</label><input id="enabled" type="checkbox"></div>
+<div class="row"><label for="auto" data-zh="自动重连">Auto reconnect</label><input id="auto" type="checkbox"></div>
+<div class="row"><span data-zh="状态">Status</span><strong id="status">—</strong></div>
+<div class="row"><span data-zh="信号">Signal</span><span id="signal">—</span></div>
+<div class="controls"><button id="scan" data-zh="扫描键盘">Scan keyboards</button><button id="connect" data-zh="重新连接">Reconnect</button><button id="forget" data-zh="忘记键盘">Forget keyboard</button></div>
+<div id="error" role="status"></div><div id="candidates"></div></section>
+<section class="card"><h2 data-zh="按键绑定">Key bindings</h2>
+<p class="muted" data-zh="连接键盘后点击“学习按键”，再按下要绑定的键。学习期间不会触发车辆动作。">Connect the keyboard, choose Learn Key, then press a key. Vehicle actions are paused while learning.</p>
+<div class="controls"><button id="learn" data-zh="学习按键">Learn Key</button><span class="key" id="selectedKey">—</span></div>
+<label for="action" data-zh="车辆动作">Vehicle action</label><select id="action"></select>
+<button class="primary" id="save" data-zh="保存绑定">Save binding</button>
+<div id="bindings"></div></section>
+<p class="muted" data-zh="支持提供 Boot Keyboard Input (0x2A22) 且无需输入配对码的 BLE HID 键盘。仅在按下时触发动作。">Supports BLE HID keyboards with Boot Keyboard Input (0x2A22) and pairing without a passcode. Actions trigger on key press.</p>
+</main><script src="/keyboard.js"></script></body></html>

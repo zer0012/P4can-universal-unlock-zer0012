@@ -2359,6 +2359,133 @@ static void httpS3xyStats() {
   server.send(200, "application/json", s3xyStatsToJson());
 }
 
+static void httpKeyboardStats() {
+  server.send(200, "application/json", keyboardStatsToJson());
+}
+
+static bool httpKeyboardRequireBluetooth() {
+  if (keyboardIsEnabled() && keyboardTaskHandle && s3xyMapperTaskIsRunning()) return true;
+  server.send(409, "application/json", "{\"ok\":false,\"error\":\"Enable the keyboard first\"}");
+  return false;
+}
+
+static void httpKeyboardEnable() {
+  if (!p4CanGpioValid) {
+    server.send(409, "application/json", "{\"ok\":false,\"error\":\"Repair CAN GPIO and reboot first\"}");
+    return;
+  }
+  if (s3xyRuntimeStopIsPending() && !s3xyWaitForRuntimeStopped(2500)) {
+    server.send(409, "application/json", "{\"ok\":false,\"error\":\"BLE shutdown in progress\"}");
+    return;
+  }
+  if (!keyboardPersistOptions(true, keyboardAutoConnect)) {
+    server.send(500, "application/json", "{\"ok\":false,\"error\":\"NVS write failed\"}");
+    return;
+  }
+  if (!s3xyTaskHandle && xTaskCreatePinnedToCore(s3xyMapperTask, "bleHost", 8192,
+                                                  nullptr, 1, &s3xyTaskHandle, 0) != pdPASS) {
+    keyboardPersistOptions(false, keyboardAutoConnect);
+    server.send(500, "application/json", "{\"ok\":false,\"error\":\"BLE host task start failed\"}");
+    return;
+  }
+  if (!keyboardTaskHandle && xTaskCreatePinnedToCore(keyboardTask, "bleKeyboard", 8192,
+                                                      nullptr, 1, &keyboardTaskHandle, 0) != pdPASS) {
+    keyboardTaskHandle = nullptr;
+    keyboardPersistOptions(false, keyboardAutoConnect);
+    if (!s3xyBluetoothMasterIsEnabled()) s3xyRequestRuntimeStop();
+    server.send(500, "application/json", "{\"ok\":false,\"error\":\"Keyboard task start failed\"}");
+    return;
+  }
+  server.send(200, "application/json", "{\"ok\":true}");
+}
+
+static void httpKeyboardDisable() {
+  if (!keyboardPersistOptions(false, keyboardAutoConnect)) {
+    server.send(500, "application/json", "{\"ok\":false,\"error\":\"NVS write failed\"}");
+    return;
+  }
+  if (keyboardTaskHandle) keyboardQueueCommand(KEY_CMD_DISCONNECT);
+  else if (!s3xyBluetoothMasterIsEnabled() && s3xyMapperTaskIsRunning()) s3xyRequestRuntimeStop();
+  server.send(202, "application/json", "{\"ok\":true}");
+}
+
+static void httpKeyboardAuto() {
+  if (!server.hasArg("enabled") || (server.arg("enabled") != "0" && server.arg("enabled") != "1")) {
+    server.send(400, "application/json", "{\"ok\":false,\"error\":\"enabled must be 0 or 1\"}");
+    return;
+  }
+  const bool ok = keyboardPersistOptions(keyboardIsEnabled(), server.arg("enabled") == "1");
+  server.send(ok ? 200 : 500, "application/json", ok ? "{\"ok\":true}" : "{\"ok\":false,\"error\":\"NVS write failed\"}");
+}
+
+static void httpKeyboardScan() {
+  if (!httpKeyboardRequireBluetooth()) return;
+  const bool queued = keyboardQueueCommand(KEY_CMD_SCAN);
+  server.send(queued ? 202 : 409, "application/json", queued ? "{\"ok\":true}" : "{\"ok\":false,\"error\":\"Bluetooth busy\"}");
+}
+
+static void httpKeyboardPair() {
+  if (!httpKeyboardRequireBluetooth()) return;
+  if (!server.hasArg("address")) {
+    server.send(400, "application/json", "{\"ok\":false,\"error\":\"address required\"}");
+    return;
+  }
+  const String address = server.arg("address");
+  if (address.length() != 17) {
+    server.send(400, "application/json", "{\"ok\":false,\"error\":\"invalid address\"}");
+    return;
+  }
+  const bool queued = keyboardQueueCommand(KEY_CMD_PAIR, address.c_str());
+  server.send(queued ? 202 : 409, "application/json", queued ? "{\"ok\":true}" : "{\"ok\":false,\"error\":\"Bluetooth busy\"}");
+}
+
+static void httpKeyboardConnect() {
+  if (!httpKeyboardRequireBluetooth()) return;
+  const bool queued = keyboardQueueCommand(KEY_CMD_CONNECT);
+  server.send(queued ? 202 : 409, "application/json", queued ? "{\"ok\":true}" : "{\"ok\":false,\"error\":\"Bluetooth busy\"}");
+}
+
+static void httpKeyboardForget() {
+  if (!httpKeyboardRequireBluetooth()) return;
+  const bool queued = keyboardQueueCommand(KEY_CMD_FORGET);
+  server.send(queued ? 202 : 409, "application/json", queued ? "{\"ok\":true}" : "{\"ok\":false,\"error\":\"Bluetooth busy\"}");
+}
+
+static void httpKeyboardBinding() {
+  if (!server.hasArg("key") || !server.hasArg("action")) {
+    server.send(400, "application/json", "{\"ok\":false,\"error\":\"key/action required\"}");
+    return;
+  }
+  const String keyText = server.arg("key");
+  for (size_t i = 0; i < keyText.length(); i++) {
+    if (keyText[i] < '0' || keyText[i] > '9') {
+      server.send(400, "application/json", "{\"ok\":false,\"error\":\"invalid key\"}");
+      return;
+    }
+  }
+  const uint32_t key = strtoul(keyText.c_str(), nullptr, 10);
+  uint8_t action;
+  if (key == 0 || key > 65535 || !keyboardActionParse(server.arg("action"), action)) {
+    server.send(400, "application/json", "{\"ok\":false,\"error\":\"invalid key or action\"}");
+    return;
+  }
+  if (!keyboardActionSupported(action)) {
+    server.send(409, "application/json", "{\"ok\":false,\"error\":\"action unavailable for current profile\"}");
+    return;
+  }
+  const bool saved = keyboardSetBinding((uint16_t)key, action);
+  server.send(saved ? 200 : 507, "application/json", saved ? "{\"ok\":true}" : "{\"ok\":false,\"error\":\"binding table full or save failed\"}");
+}
+
+static void httpKeyboardLearn() {
+  if (!server.hasArg("enabled")) {
+    server.send(400, "application/json", "{\"ok\":false,\"error\":\"enabled required\"}");
+    return;
+  }
+  keyboardSetLearning(server.arg("enabled") == "1");
+  server.send(200, "application/json", "{\"ok\":true}");
+}
+
 static int s3xyHttpSlotArg() {
   if (!server.hasArg("id")) return -1;
   const int id = server.arg("id").toInt();
@@ -2380,7 +2507,7 @@ static void httpS3xyBluetoothEnable() {
   // If an OFF transition is still draining, finish that serialized shutdown
   // before starting a fresh same-boot BLE runtime. Also repair the defensive
   // edge case where the master flag is already OFF but the mapper still exists.
-  if (!s3xyBluetoothMasterIsEnabled() && s3xyMapperTaskIsRunning() && !s3xyRuntimeStopIsPending()) {
+  if (!s3xyBluetoothMasterIsEnabled() && !keyboardIsEnabled() && s3xyMapperTaskIsRunning() && !s3xyRuntimeStopIsPending()) {
     s3xyRequestRuntimeStop();
   }
   if (s3xyRuntimeStopIsPending()) {
@@ -2416,7 +2543,7 @@ static void httpS3xyBluetoothDisable() {
     return;
   }
 
-  if (s3xyMapperTaskIsRunning() || s3xyBleInitialized) {
+  if (!keyboardIsEnabled() && (s3xyMapperTaskIsRunning() || s3xyBleInitialized)) {
     s3xyRequestRuntimeStop();
     // Keep the HTTP path bounded. Scan stop normally makes this complete well
     // inside the window; if not, shutdown continues in the mapper task.
@@ -4003,7 +4130,7 @@ static void httpCanGpioSet() {
 // End CAN GPIO configuration.
 
 static bool resetFirmwareSettingsPreserveProfileAndBle() {
-  // Deliberately preserve v3profile, wifiap, s3xy and s3xyreg. p4meta is internal
+  // Deliberately preserve v3profile, wifiap, s3xy, s3xyreg and blekbd. p4meta is internal
   // schema metadata and is also preserved so a settings reset cannot replay
   // old migrations.
   static const char *const clearNamespaces[] = {
@@ -4191,6 +4318,16 @@ static void httpRoot() {
   server.sendHeader("Content-Encoding", "gzip");
   server.sendHeader("Cache-Control", "no-store");
   server.send_P(200, "text/html", (const char*)INDEX_HTML_GZ, INDEX_HTML_GZ_LEN);
+}
+static void httpKeyboardPage() {
+  server.sendHeader("Content-Encoding", "gzip");
+  server.sendHeader("Cache-Control", "no-store");
+  server.send_P(200, "text/html", (const char*)KEYBOARD_HTML_GZ, KEYBOARD_HTML_GZ_LEN);
+}
+static void httpKeyboardScript() {
+  server.sendHeader("Content-Encoding", "gzip");
+  server.sendHeader("Cache-Control", "no-store");
+  server.send_P(200, "application/javascript", (const char*)KEYBOARD_JS_GZ, KEYBOARD_JS_GZ_LEN);
 }
 static void httpAppleTouchIcon() {
   server.sendHeader("Cache-Control", "no-cache");
@@ -6780,6 +6917,8 @@ static void webTask(void *arg) {
 #endif
 
   server.on("/", HTTP_GET, httpRoot);
+  server.on("/keyboard", HTTP_GET, httpKeyboardPage);
+  server.on("/keyboard.js", HTTP_GET, httpKeyboardScript);
   server.on("/apple-touch-icon.png", HTTP_GET, httpAppleTouchIcon);
   server.on("/fonts/geist-lab.woff2", HTTP_GET, httpLabGeistFont);
   server.on("/fonts/geist-mono-lab.woff2", HTTP_GET, httpLabGeistMonoFont);
@@ -6896,6 +7035,16 @@ static void webTask(void *arg) {
     server.on("/api/system/reinit-can", HTTP_POST, httpCanHardReinit);
     server.on("/api/system/reset-settings", HTTP_POST, httpResetFirmwareSettings);
     server.on("/api/s3xy/stats", HTTP_GET, httpS3xyStats);
+    server.on("/api/keyboard/stats", HTTP_GET, httpKeyboardStats);
+    server.on("/api/keyboard/enable", HTTP_POST, httpKeyboardEnable);
+    server.on("/api/keyboard/disable", HTTP_POST, httpKeyboardDisable);
+    server.on("/api/keyboard/auto", HTTP_POST, httpKeyboardAuto);
+    server.on("/api/keyboard/scan", HTTP_POST, httpKeyboardScan);
+    server.on("/api/keyboard/pair", HTTP_POST, httpKeyboardPair);
+    server.on("/api/keyboard/connect", HTTP_POST, httpKeyboardConnect);
+    server.on("/api/keyboard/forget", HTTP_POST, httpKeyboardForget);
+    server.on("/api/keyboard/binding", HTTP_POST, httpKeyboardBinding);
+    server.on("/api/keyboard/learn", HTTP_POST, httpKeyboardLearn);
     server.on("/api/s3xy/bluetooth-enable", HTTP_POST, httpS3xyBluetoothEnable);
     server.on("/api/s3xy/bluetooth-disable", HTTP_POST, httpS3xyBluetoothDisable);
     server.on("/api/s3xy/reset-all", HTTP_POST, httpS3xyResetAllBluetooth);

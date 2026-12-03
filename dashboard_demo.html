@@ -1820,7 +1820,10 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
 </details>
 </main>
 <main class="page" data-page="devices">
-<div class="pageTitle">Devices</div><div class="pageSub">S3XY Buttons paired directly to P4-CAN.</div>
+<div class="pageTitle">Devices</div><div class="pageSub">Bluetooth keyboards and S3XY Buttons.</div>
+<section class="card"><a href="keyboard_demo.html" style="color:inherit;text-decoration:none" class="listrow clickable"><div><div class="listkey">BLE Keyboard</div><div class="listdesc">Connection and key bindings · Demo</div></div><span class="chev">›</span></a></section>
+<div id="s3xyDevicesArea" class="hiddenByProfile">
+<div class="sectionhead"><div class="sectiontitle">S3XY Buttons</div></div>
 <section class="card deviceOverview">
 <div class="overviewTop"><div><div class="overviewTitle">S3XY Buttons</div><div class="overviewCount"><span id="pairedCount">0</span><small> / 3 paired</small></div></div><button class="addbtn" id="addDevice">+ Add Button</button></div>
 <div class="overviewLine" id="deviceOverviewLine">Checking Bluetooth…</div>
@@ -1829,6 +1832,7 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
 <div class="sectionhead"><div class="sectiontitle">Paired Buttons</div><div class="sectionnote"><span id="registryCap">0 / 3</span></div></div>
 <div class="deviceList" id="deviceList"><div class="empty">No paired S3XY buttons.</div></div>
 <div class="devicesFootNote">Tap a button to configure actions, connection behavior or diagnostics.</div>
+</div>
 </main>
 <main class="page" data-page="settings">
 <div class="pageTitle">Settings</div><div class="pageSub">Vehicle functions, wireless and device management.</div>
@@ -1934,7 +1938,7 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
 </div></section>
 
 
-<nav aria-label="Dashboard" class="bottomnav labHidden devicesHidden actionsHidden" id="bottomNav"><button class="navbtn active" data-page="home">Home</button><button class="navbtn" type="button" data-page="telemetry">Telemetry</button><button class="navbtn hiddenByProfile" data-page="devices" id="devicesNavBtn">Devices</button><button class="navbtn" data-page="settings">Settings</button></nav>
+<nav aria-label="Dashboard" class="bottomnav labHidden actionsHidden" id="bottomNav"><button class="navbtn active" data-page="home">Home</button><button class="navbtn" type="button" data-page="telemetry">Telemetry</button><button class="navbtn" data-page="devices" id="devicesNavBtn">Devices</button><button class="navbtn" data-page="settings">Settings</button></nav>
 <div class="sheetback" id="sheetback"></div>
 <section class="sheet" id="actionSheet"><div class="handle"></div><div class="sheett" id="actionSheetTitle">Choose Action</div><div class="sheets" id="actionSheetSub">Select what this button gesture should do.</div><div class="actionSheetList" id="actionChoices"></div><button class="sheetCancel" id="actionCancel">Cancel</button></section>
 <div class="sheetback selectSheetBack" id="selectSheetBack"></div>
@@ -2312,7 +2316,7 @@ async function dashboardFetch(url,options){
 }
 function tuHidePanel(p,dir){if(!p.classList.contains('show'))return;if(p.id==='panelDiag')setDiagSection('');p.classList.remove('show');p.dataset.nav=dir;p.classList.add('closing');const done=()=>{p.classList.remove('closing');delete p.dataset.nav};p.addEventListener('animationend',done,{once:true});setTimeout(done,300)}
 function tuHideAllPanels(dir){document.querySelectorAll('.panel.show').forEach(p=>tuHidePanel(p,dir))}
-function showPage(name){if(currentPage==='telemetry'&&name!=='telemetry')resetTelemetry();if(name==='devices'&&!s3xyEnabled)name='settings';currentPage=name;if(name==='settings')settingsLiteValid=false;tuHideAllPanels('back');window.scrollTo({top:0,left:0,behavior:'auto'});document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.dataset.page===name));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));window.scrollTo(0,0);setTimeout(()=>{if(typeof forcePoll==='function')forcePoll()},0)}
+function showPage(name){if(currentPage==='telemetry'&&name!=='telemetry')resetTelemetry();currentPage=name;if(name==='settings')settingsLiteValid=false;tuHideAllPanels('back');window.scrollTo({top:0,left:0,behavior:'auto'});document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.dataset.page===name));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));window.scrollTo(0,0);setTimeout(()=>{if(typeof forcePoll==='function')forcePoll()},0)}
 document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
 $('homeS3xy').closest('.metric').style.cursor='pointer';$('homeS3xy').closest('.metric').onclick=()=>showPage('devices');
 function tuPollAfterMotion(el){let done=false;const finish=()=>{if(done)return;done=true;if(el?.id==='panelDiag'&&activeDiagBody()){pollTick(false);return}if(typeof forcePoll==='function')forcePoll()};if(!el){setTimeout(finish,0);return}el.addEventListener('animationend',finish,{once:true});setTimeout(finish,340)}
@@ -3774,8 +3778,7 @@ setInterval(()=>{if(universalBootReady){pollTick(false);renderHeartbeatSnapshot(
 
   function applyFeatures(f){
     featureStatus=f;s3xyEnabled=!!f.s3xy;if(r79ApSaved)renderR79ApControl(r79ApSaved);if(visionControlSaved)renderVisionControlLab(visionControlSaved);
-q('s3xyFeatureToggle').checked=s3xyEnabled;q('s3xyFeatureDesc').textContent="Use S3XY buttons for assigned vehicle actions.";q('devicesNavBtn')?.classList.toggle('hiddenByProfile',!s3xyEnabled);q('bottomNav')?.classList.toggle('devicesHidden',!s3xyEnabled);
-    if(!s3xyEnabled&&currentPage==='devices')showPage('settings');
+q('s3xyFeatureToggle').checked=s3xyEnabled;q('s3xyFeatureDesc').textContent="Use S3XY buttons for assigned vehicle actions.";q('s3xyDevicesArea')?.classList.toggle('hiddenByProfile',!s3xyEnabled);
     q('batteryPreheatSettingsRow')?.classList.toggle('hiddenByProfile',!f.preheatSupported);
     q('doorCancelToggle').checked=!!f.doorCancel;q('doorCancelDesc').textContent="Cancel a lane change with the front door-open button.";
     const pedalSupported=!!f.pedalMapSupported;q('pedalMapSettingsRow')?.classList.toggle('hiddenByProfile',!pedalSupported);if(q('pedalMapSelect'))q('pedalMapSelect').disabled=!pedalSupported;if(q('pedalMapPerformance'))q('pedalMapPerformance').disabled=!pedalSupported;const apDriveSupported=!!f.apDriveProfileSupported,apRegen=Number(f.apDriveProfileRegenRaw??10),apRegenLabel=apDriveRegenName(apRegen);const apDriveRow=q('apDriveProfileSettingsRow');if(apDriveRow)apDriveRow.classList.toggle('hiddenByProfile',!apDriveSupported);if(q('apDriveProfileToggle')){q('apDriveProfileToggle').checked=apDriveSupported&&!!f.apDriveProfile;q('apDriveProfileToggle').disabled=!apDriveSupported}if(q('apDriveRegenSelect')){q('apDriveRegenSelect').value=String(apRegen);q('apDriveRegenSelect').disabled=!apDriveSupported}if(q('apDriveProfileDesc'))q('apDriveProfileDesc').textContent="Use Chill acceleration and chosen regen during AP.";if(q('apDriveProfileOwnership'))q('apDriveProfileOwnership').textContent=f.apDriveProfile?'ON · AP only':'OFF';if(q('apDriveProfileRegenStatus'))q('apDriveProfileRegenStatus').textContent=apRegenLabel+' · raw '+apRegen;

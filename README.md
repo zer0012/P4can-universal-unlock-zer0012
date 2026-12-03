@@ -2,6 +2,11 @@
 
 The ultimate solution for accessing all features using an ESP32-P4/C6 board + 3 × SN65HVD230 CAN transceivers.
 
+**Current board:** Guoyun Technology ESP32-P4-WIFI6 V1.3, with ESP32-P4NRW32
+(32 MiB PSRAM), ESP32-C6-MINI-1-N4, and 16 MiB external flash. See
+[board hardware notes](BOARD_HARDWARE.md) for the evidence, USB Host constraints,
+and details that still need the Guoyun schematic.
+
 DOESN'T WORK CORRECTLY BEFORE 2026.20 Update
 
 [Dashboard Simulation](https://06066060606060.github.io/T-Unleash_APP/dashboard_demo.html)  
@@ -37,6 +42,7 @@ DOESN'T WORK CORRECTLY BEFORE 2026.20 Update
 - Vision Speed Control Settings
 - Pedal map settings
 - S3XY Button Bluetooth Support (some fixes still needed)
+- BLE HID boot-keyboard pairing, reconnect and configurable key-to-action bindings (standalone `/keyboard` page; keyboard compatibility described in [board hardware notes](BOARD_HARDWARE.md))
 - Toggle to restore the “Confirm Free Lane Change” setting (doesn't work in the EU; use Auto Blinker)
 - Option to disable Driver Monitoring
 
@@ -62,7 +68,7 @@ Multiple operating modes supporting five vehicle profiles for Model 3/Y/YL.
 | CAN 3 PARTY | CAN 3 | GPIO26 | GPIO27 |
 
 <p align="left">
-  <img width="300" alt="697721141-7cbf03c8-ebb4-41c9-b624-cad1b8879684" src="https://github.com/user-attachments/assets/68148b49-c256-4757-8ce5-80724e55a58d" />
+  <img width="400" alt="Guoyun ESP32-P4-WIFI6 pinout" src="docs/hardware/guoyun-p4-wifi6-pinout.jpg" />
 </p>
 
 ### Recommended hardware setup
@@ -75,10 +81,9 @@ Recommended setup for maximum performance and stability:
 
 <p align="left">
   <img width="165" alt="SN65HVD230 high-speed mode configuration" src="https://github.com/user-attachments/assets/de1fab24-3905-4dbf-b603-205c5784e361">
-   <img width="200" alt="ESP32-P4 board" src="https://github.com/user-attachments/assets/b2f7f3c3-9c50-4bff-a29d-fbed4a528866">
 </p>
 
-Hardware links:
+Original project hardware links (not identification sources for the Guoyun board):
 
 - [Amazon — link 1](https://link.amazon/B05fkkBto)
 - [Amazon — link 2](https://link.amazon/B0eL8me5V)
@@ -88,12 +93,17 @@ Hardware links:
 Use Arduino-ESP32 3.3.12 with the following settings:
 
 - Board: `ESP32P4 Dev Module`
-- Chip variant: **Check your chip revision**
+- Chip variant: the owner-supplied V1.3 description points to `prev3`; check the actual P4 silicon revision before flashing
 - Flash size: `16MB (128Mb)` for the 16 MiB Guoyun ESP32-P4-WIFI6 board
 - Partition scheme: `16M Flash (3MB APP/9.9MB FATFS)` (`app3M_fat9M_16MB`)
 - PSRAM: enabled
 - USB mode: Hardware CDC/JTAG
 - CDC on boot: enabled
+
+The Guoyun product picture labels the board's USB-C as a CH343 programming/
+UART port. The firmware's `Serial` USB CAN logger targets the P4's separate
+hardware CDC/JTAG controller; the board picture does not establish that this
+controller reaches USB-C. See [board hardware notes](BOARD_HARDWARE.md).
 
 postv3:
 ```text
