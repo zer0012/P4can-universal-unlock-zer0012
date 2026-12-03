@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile, subprocess, shutil, hashlib
 project=Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory(prefix='p4-build-test-') as tmp:
- root=Path(tmp)/'P4-CAN-Universal-v9.99.0';root.mkdir()
+ root=Path(tmp)/'project-checkout';root.mkdir()
  for name in ['Compile-P4-Variants.ps1','tools/prepare_chinese_build.py','tools/build_dashboard.py']:
   p=root/name;p.parent.mkdir(exist_ok=True);shutil.copy(project/name,p)
  (root/'P4-CAN-Universal-v9.99.0.ino').write_text('// mock')
@@ -15,6 +15,10 @@ with tempfile.TemporaryDirectory(prefix='p4-build-test-') as tmp:
 from pathlib import Path
 p=Path(sys.argv[sys.argv.index('--output-dir')+1]);p.mkdir(parents=True,exist_ok=True)
 sketch=Path(sys.argv[-1]);name=next(sketch.glob('*.ino')).name
+assert sketch.name == Path(name).stem
+options = sys.argv[sys.argv.index('--fqbn')+1].split(':')[-1].split(',')
+assert 'FlashSize=16M' in options
+assert 'PartitionScheme=app3M_fat9M_16MB' in options
 if '.zh-CN' in str(p):
  data=bytes(int(v,16) for v in re.findall(r'0x([0-9A-Fa-f]{2})',(sketch/'index_html.h').read_text()))
  assert gzip.decompress(data)==(sketch/'zh-CN/dashboard_source.zh-CN.html').read_bytes()

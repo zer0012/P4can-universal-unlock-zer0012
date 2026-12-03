@@ -24,7 +24,7 @@ $finalBuild = Join-Path $sketch 'Final-Build'
 $sketchName = $sketchFiles[0].Name
 $firmwareName = $sketchFiles[0].BaseName
 $revisions = @{ postv3 = 'REV3.X'; prev3 = 'REV1.X' }
-$options = 'FlashSize=32M,PartitionScheme=app3M_fat9M_16MB,PSRAM=enabled,USBMode=hwcdc,CDCOnBoot=cdc,FlashMode=qio'
+$options = 'FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,PSRAM=enabled,USBMode=hwcdc,CDCOnBoot=cdc,FlashMode=qio'
 $failed = @()
 
 # Keep all compiler work directories and exported binaries isolated.
@@ -45,11 +45,14 @@ foreach ($configuration in @(
     $revision = $revisions[$variant]
     $releaseName = "$firmwareName$languageSuffix"
     $compileSketch = $sketch
-    if ($configuration.Chinese -and !$DryRun) {
-        $prepared = & $python (Join-Path $sketch 'tools/prepare_chinese_build.py') --project $sketch --destination (Join-Path $destination 'work') --output-root $output
+    # Arduino CLI requires the sketch folder and the primary .ino to have the same basename.
+    $needsSketchCopy = $configuration.Chinese -or ((Split-Path -Leaf $sketch) -cne $firmwareName)
+    if ($needsSketchCopy -and !$DryRun) {
+        $language = if ($configuration.Chinese) { 'zh-CN' } else { 'en' }
+        $prepared = & $python (Join-Path $sketch 'tools/prepare_chinese_build.py') --project $sketch --destination (Join-Path $destination 'work') --output-root $output --language $language
         if ($LASTEXITCODE -ne 0) {
             $failed += $buildId
-            Write-Host "FAILED: $buildId preparing Chinese dashboard" -ForegroundColor Red
+            Write-Host "FAILED: $buildId preparing sketch" -ForegroundColor Red
             continue
         }
         $compileSketch = [string]($prepared | Select-Object -Last 1)
@@ -64,6 +67,7 @@ foreach ($configuration in @(
     Write-Host "Final fullflash: $(Join-Path $finalBuild "$releaseName.FULLFLASH.$revision.merged.bin")"
     if ($DryRun) {
         if ($configuration.Chinese) { Write-Host 'Plan: copy sketch into isolated work folder, embed zh-CN dashboard, compile that copy.' }
+        elseif ($needsSketchCopy) { Write-Host 'Plan: copy sketch into a folder with the same basename as the .ino file.' }
         Write-Host ('Command: "{0}" {1}' -f $cli, (($cliArgs | ForEach-Object { '"' + $_ + '"' }) -join ' '))
         continue
     }

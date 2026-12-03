@@ -1,4 +1,4 @@
-"""Create a fresh isolated sketch and embed the Chinese dashboard there."""
+"""Prepare an isolated Arduino sketch, with the localized dashboard when requested."""
 import argparse
 from pathlib import Path
 import shutil
@@ -12,10 +12,11 @@ def main():
     parser.add_argument('--project', type=Path, required=True)
     parser.add_argument('--destination', type=Path, required=True)
     parser.add_argument('--output-root', type=Path, required=True)
+    parser.add_argument('--language', choices=('en', 'zh-CN'), default='zh-CN')
     args = parser.parse_args()
     project = args.project.resolve()
     chinese = project / 'zh-CN/dashboard_source.zh-CN.html'
-    if not chinese.is_file():
+    if args.language == 'zh-CN' and not chinese.is_file():
         raise SystemExit(f'Missing Chinese dashboard: {chinese}')
     sketches = list(project.glob('*.ino'))
     if len(sketches) != 1:
@@ -24,16 +25,17 @@ def main():
 
     def ignore(directory, names):
         return [name for name in names if name in {
-            '.git', 'build', 'build_variants', 'Final-Build', '__pycache__', '.pio'
+            '.git', 'build', 'build_variants', 'Final-Build', '__pycache__', '.pio', '.build-size-audit'
         } or (Path(directory) / name).resolve() in excluded]
 
     args.destination.mkdir(parents=True, exist_ok=True)
-    work = Path(tempfile.mkdtemp(prefix='zh-CN-', dir=args.destination.resolve()))
+    work = Path(tempfile.mkdtemp(prefix=f'{args.language}-', dir=args.destination.resolve()))
     sketch = work / sketches[0].stem
     shutil.copytree(project, sketch, ignore=ignore)
-    shutil.copyfile(chinese, sketch / 'dashboard_source.html')
-    subprocess.run([sys.executable, str(sketch / 'tools/build_dashboard.py')],
-                   check=True, stdout=subprocess.DEVNULL)
+    if args.language == 'zh-CN':
+        shutil.copyfile(chinese, sketch / 'dashboard_source.html')
+        subprocess.run([sys.executable, str(sketch / 'tools/build_dashboard.py')],
+                       check=True, stdout=subprocess.DEVNULL)
     print(sketch)
 
 

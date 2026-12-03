@@ -22,6 +22,9 @@
 12. [数据流与总线模型](#12-数据流与总线模型)
 13. [关键设计模式与约定](#13-关键设计模式与约定)
 14. [参考：车辆 CAN 数据参数清单（Scan My Tesla）](#14-参考车辆-can-数据参数清单scan-my-tesla)
+    - [三路 CAN 只读采集候选](#1416-三路-can-只读采集候选)
+    - [发送能力与授权车辆控制](#1417-发送能力与授权车辆控制)
+15. [本次会话实现与验证记录](#15-本次会话实现与验证记录)
 
 ---
 
@@ -623,8 +626,8 @@ P4-CAN-Universal-v3.35.3.ino
 按 [README.md:L86-L105](file:///d:/P4can-universal-unlock/README.md#L86-L105)：
 
 - Board：`ESP32P4 Dev Module`
-- Flash size：32 MB
-- Partition scheme：`app3M_fat9M_16MB`（或 `app3M_fat16M_16MB`）
+- Flash size：`16MB (128Mb)`，对应果云 ESP32-P4-WIFI6 的 16 MiB Flash
+- Partition scheme：`app3M_fat9M_16MB`（两个 3 MiB OTA 应用槽，9.875 MiB FAT 分区）
 - PSRAM：enabled
 - USB mode：Hardware CDC/JTAG
 - CDC on boot：enabled
@@ -632,7 +635,7 @@ P4-CAN-Universal-v3.35.3.ino
 
 postv3 FQBN：
 ```
-esp32:esp32:esp32p4:ChipVariant=postv3,FlashSize=32M,PartitionScheme=app3M_fat9M_16MB,PSRAM=enabled,USBMode=hwcdc,CDCOnBoot=cdc,FlashMode=qio
+esp32:esp32:esp32p4:ChipVariant=postv3,FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,PSRAM=enabled,USBMode=hwcdc,CDCOnBoot=cdc,FlashMode=qio
 ```
 
 ### 9.3 批量编译四变体
@@ -646,7 +649,7 @@ esp32:esp32:esp32p4:ChipVariant=postv3,FlashSize=32M,PartitionScheme=app3M_fat9M
 | `postv3.zh-CN` | REV3.X | 中文 |
 | `prev3.zh-CN` | REV1.X | 中文 |
 
-中文变体通过 [tools/prepare_chinese_build.py](file:///d:/P4can-universal-unlock/tools/prepare_chinese_build.py) 把 `zh-CN/dashboard_source.zh-CN.html` 嵌入到隔离的工作副本再编译。
+中文变体在隔离副本中嵌入 `zh-CN/dashboard_source.zh-CN.html` 后编译。项目目录名和主 `.ino` 文件名不一致时，英文变体也会创建同名的 Arduino 草图目录再编译。 [草图准备脚本](tools/prepare_chinese_build.py)
 
 运行（PowerShell）：
 ```powershell
@@ -1101,7 +1104,63 @@ Model 3 与 Model Y 的公开 `2026.26.6.5` BMS 路由表都列出以下帧；�
 
 **老款 S/X 对照（未实现）：** OVMS 和 PiCanScanMyTesla 的早期 S/X Powertrain CAN 样本用 `0x6F2` 而非 `0x401`，前 24 页每页 4 槽，起始位 8/22/36/50，每槽 14 位，0.000305 V，原始 0/0x3FFF 无效。该样本有 96 槽，不能代表截图的 108 槽。`0x102` 电压、`0x302` SOC（不同源选择不同 SOC 字段）、`0x382` 能量和 `0x5D8` 总里程也需要独立车型档案及抓包验证。
 
-**仍待确认：** Scan My Tesla 的预期 SOC、充放电循环计数、日期编码、出厂满包能量、通用电机转子转速和轴扭矩之外的同名指标、空气悬挂专属绝对高度、回收比例、压缩机占空比、模组串并联状态。行程能量、瞬时及行程平均能耗、积分里程和加速区间等属于应用统计；要先确定起止条件、单位和丢帧策略，再实现。Source DBC 列有近似定义时仍不把额定值、上限、请求和实测当作同一个信号。扩展功能尚未做实车采样验证。
+**仍待确认：** Scan My Tesla 的预期 SOC、充放电循环计数、日期编码、通用电机转子转速和轴扭矩之外的同名指标、空气悬挂专属绝对高度、回收比例、压缩机占空比、模组串并联状态。`0x392` 有 BMS 寿命初期能量候选，与实测出厂容量的对应关系仍待确认，详见 14.16。行程能量、瞬时及行程平均能耗、积分里程和加速区间等属于应用统计；要先确定起止条件、单位和丢帧策略，再实现。Source DBC 列有近似定义时仍不把额定值、上限、请求和实测当作同一个信号。扩展功能尚未做实车采样验证。
+
+### 14.16 三路 CAN 只读采集候选
+
+以下是现有遥测页以外的候选字段，部分来源帧已供其他功能使用。帧号为十六进制，DLC 是数据长度，mux 为复用页，SNA 为信号不可用。表中定义已对照同一提交下 Model 3 和 Model Y 的六份 DBC，固件样本均为 `2026.26.6.5`。这些字段尚未接入遥测页，也没有本项目实车样本验证可见性。
+
+| DBC 样本 | VEH | CH | PARTY |
+| --- | --- | --- | --- |
+| Model 3 | [VEH](https://github.com/talas9/tesla-can-signal-db/blob/04e7eca731ca342b25bbea78ea7fd681f353c01e/dbc/Model3/2026.26.6.5/VEH.dbc) | [CH](https://github.com/talas9/tesla-can-signal-db/blob/04e7eca731ca342b25bbea78ea7fd681f353c01e/dbc/Model3/2026.26.6.5/CH.dbc) | [PARTY](https://github.com/talas9/tesla-can-signal-db/blob/04e7eca731ca342b25bbea78ea7fd681f353c01e/dbc/Model3/2026.26.6.5/PARTY.dbc) |
+| Model Y | [VEH](https://github.com/talas9/tesla-can-signal-db/blob/04e7eca731ca342b25bbea78ea7fd681f353c01e/dbc/ModelY/2026.26.6.5/VEH.dbc) | [CH](https://github.com/talas9/tesla-can-signal-db/blob/04e7eca731ca342b25bbea78ea7fd681f353c01e/dbc/ModelY/2026.26.6.5/CH.dbc) | [PARTY](https://github.com/talas9/tesla-can-signal-db/blob/04e7eca731ca342b25bbea78ea7fd681f353c01e/dbc/ModelY/2026.26.6.5/PARTY.dbc) |
+
+标准 Model 3/Y 档案的 CAN1 接 BODY，现有 VEH 遥测候选从 CAN1 上收到的网关转发帧解码。CAN2 接 CHASSIS，目前没有通用 CH 遥测解码路由。CAN3 接 PARTY，已有 PARTY 遥测路径。YL 档案的 CAN1 是 VEH、CAN2 是 BODY（硬件只听）、CAN3 是 PARTY，现有扩展解码未启用该档案。公开 DBC 给出信号定义，实际收到哪些帧取决于接入位置、车辆硬件、软件版本、网关转发和车辆状态。当前接收路径使用 500 kbit/s 经典 CAN，最大 8 字节。参见 `p4_can.h`、`p4_can_mode_pure.h`、`telemetry_runtime.h`、`telemetry_signals_pure.h` 和 [Espressif ESP32-P4 TWAI 文档](https://docs.espressif.com/projects/esp-idf/en/stable/esp32p4/api-reference/peripherals/twai.html)。
+
+| 新增显示候选 | DBC 总线与帧 | 解码和验证要点 |
+| --- | --- | --- |
+| 预计充至设定上限的剩余时间、绝缘电阻 | VEH `0x32A` `BMS_vehicleNotifications`，DLC 5 | 时间为 `BMS_chgTimeToFull`，`16/12`，每原始计数约 1 分钟，4095 为 SNA，目标是当前充电终止百分比。绝缘电阻 `6/10 ×10 kΩ`，1023 为 SNA。 |
+| BMS 寿命初期电池包能量及配置 | VEH `0x392` `BMS_packConfig`，DLC 8，mux 1 | `BMS_beginningOfLifePackEnergy` 为 `40/10 ×0.1 kWh`，1023 为 SNA。同页有模组类型、热管理包类型、包质量。寿命初期能量与实测出厂容量的对应关系待验证，四组电芯分布继续使用页面已有的手动选择。 |
+| 电池包各温度探针 | VEH `0x712` `BMS_packTemperatureMeasurements`，DLC 8 | 每页 3 个探针，各自有质量状态，状态 `2` 为 `SENSOR_NOMINAL`。探针数量和物理位置按电池包确认，现有单体电压编号与探针编号的对应关系未知。 |
+| BMS 工作状态 | VEH `0x212` `BMS_status`，DLC 8 | 接触器、BMS 状态、对用户显示的充电状态和预调温允许。项目预热功能已消费部分字段，可复用现有接收路径。 |
+| AC 输入电压、电流和电流上限 | VEH `0x264` `PCS_chgLineStatus`，DLC 6 | 已显示 AC 输入功率。可补输入电压、线电流、AC 电压在场标志和 AC 电流上限，实测与限值分别显示。 |
+| 充电口和充电机状态 | VEH `0x13D` `CP_chargeStatus`，DLC 6；`0x25D` `CP_status`、`0x204` `PCS_chgStatus`，DLC 8 | 电能传输状态、桩侧充电类型、枪盖开合、插枪、锁扣、充电机工作状态及各相启用标志。相启用状态、请求和实测电流各有独立含义。 |
+| 四轮胎压、胎压警告和胎内温度 | VEH `0x25A` `VCSEC_TPMSDisplay`，DLC 6；CH `0x31F` `TPMS_data`，DLC 8 | VEH 提供胎压和警告，CH 提供胎压和温度。胎压分辨率 0.025 bar，原始 254 为超量程、255 为 SNA。温度为原始值减 40 °C，原始 255 为 SNA。独立验证两路更新频率、有效性和四轮对应关系。 |
+| 四轮独立轮速 | PARTY `0x175` `ESP_wheelSpeeds`，DLC 8 | 四轮各 13 位，系数 0.042 km/h。页面可与已有的整车车速同时记录。 |
+| 车身三轴角速度和加速度 | CH `0x101` `RCM_inertial1`、`0x111` `RCM_inertial2`，DLC 均为 8 | 分别提供横摆、俯仰、侧倾角速度和纵向、横向、垂向加速度。按各字段的质量位判断有效性，核对单位、坐标方向和静止基准。 |
+| 四门、尾门和外后视镜状态 | VEH / PARTY `0x102` `VCLEFT_doorStatus`、`0x103` `VCRIGHT_doorStatus`，DLC 均为 8 | 车门闭合和锁扣、尾门锁扣、外后视镜折叠等。项目已读取部分门状态，扩展页可补齐只读状态并核对重复来源。 |
+| 四窗位置、电机电流和校准状态 | VEH `0x2C2` `VCLEFT_windowStatus`、`0x2C3` `VCRIGHT_windowStatus`，DLC 均为 8，mux 0 | 左右控制器各报告两扇车窗，显示位置前检查对应校准位。 |
+| 空调运行状态 | VEH `0x243` `VCRIGHT_hvacStatus`，DLC 8，mux 0 | 可补座舱估算温度及其有效位、内外循环、鼓风机档位和 AC 运行状态。现有左右风道温度来自 mux 1。 |
+| 低压电池 SOC、SOH | VEH `0x718` `VC_LVBMS_statusLow`，mux 0 | 样本中 Model 3 为 DLC 8、Model Y 为 DLC 7。SOC `3/10 ×0.1%`，1023 为 SNA；SOH `24/7 ×1%`，127 为 SNA。按档案校验 DLC，并确认车辆配有能报告这些字段的低压电池管理系统。 |
+
+实车验证可用现有 USB CAN 日志的 `LOGGER START PASSIVE` 采集三路物理总线。该模式将控制器切入硬件 `LISTEN_ONLY`。分别记录静止、插枪充电、正常行驶时的帧来源、DLC、更新间隔、mux、质量位和 SNA，再对照车机能显示的同类读数。验证优先级建议先看充电和电池诊断、VEH 胎压、PARTY 轮速，再为 CH 的胎内温度和惯性数据新增独立遥测路由；车身和低压电池可按车型实测结果补入。参见 `can_usb_logger_task.h`、`can_runtime.h`。
+
+### 14.17 发送能力与授权车辆控制
+
+项目已有灯光、实验性换挡、电池预热和辅助驾驶相关的发送路径，具体功能及车型档案见第 6 节。接收路径上的状态、反馈和诊断字段只能证明 DBC 公布了这些报文定义，无法据此确认某个 ECU 接受外部控制，也无法推断三路 CAN 之间的转发关系。
+
+新增的空调、座椅加热、充电开始与停止、设置充电上限、充电口开合和闪灯功能，可评估车主授权的 [Tesla Fleet API Vehicle Commands](https://developer.tesla.com/docs/fleet-api/endpoints/vehicle-commands)。可用性取决于车辆、账户授权和虚拟钥匙要求。验证项目页面对自定义报文、缺测或异常值的处理时，可用离线日志回放或与实车隔离的台架虚拟节点。
+
+## 15. 本次会话实现与验证记录
+
+### 遥测页面与电池包明细
+
+- 当前 `v3.35.3` 源码已包含中英文车辆遥测页面。页面打开时每 **1,000 ms** 读取一次 `GET /api/telemetry`。后台独立接收和缓存适用车型的 CAN 信号，页面通过该接口读取已有快照。已实现和待验证的各字段见 [第 14.14–14.16 节](#1414-车辆遥测页面)。
+- 单体电压明细最多显示 **108 个电压采样位置**，按已收到的有效最高编号扩展。每块背景由该位置电压偏离当前有效样本均值的绝对值决定，接近均值为绿色，偏差变大时过渡到黄色和红色。缺测位置显示空值。
+- 明细下方的模组压差支持手动选择 **25 + 28 + 28 + 25**、**26 + 28 + 28 + 26**、**23 + 25 + 25 + 23** 和 **24 + 24 + 24 + 24**。每组显示有效读数的最高电压减最低电压，单位为 mV。车型标签是选型参考，按实车电池包结构选择。  [车型标签和分组范围](#1414-车辆遥测页面)
+- 开源 CAN 定义比对结果已补充到 Wiki。新增候选还需按车型、软件版本和网关可见性用实车数据核对。USB 有线小键盘作为方案讨论，当前待实现 USB Host/HID 接入。 [三路 CAN 只读采集候选](#1416-三路-can-只读采集候选)
+
+### 果云 ESP32-P4-WIFI6 的 16 MiB 构建
+
+- Arduino IDE、PowerShell 批量脚本和 Python 发布入口统一选择 `FlashSize=16M` 与 `PartitionScheme=app3M_fat9M_16MB`，同时启用 PSRAM。该布局含两个各 **3 MiB** 的 OTA 槽和 **9.875 MiB** 的 FAT 分区。网页作为 gzip 资源编入应用，配置保存在 NVS。 [构建设置](README.md#build) · [PowerShell 构建脚本](Compile-P4-Variants.ps1) · [Python 发布入口](tools/build_p4.py)
+- Arduino-ESP32 **3.3.12** 下，中英文、`REV1.X` 和 `REV3.X` 共四个变体均已编译通过。四份整片镜像都为 **16,777,216 字节**，已检查镜像中的分区表和各自的应用大小。简体中文 `REV1.X` 应用为 **1,578,592 字节**，约占一个 OTA 槽的 **50.2%**。
+- 测试构建测得静态数据 RAM 为 **161,480 字节**。Flash 占用较多的部分包括项目自身代码及资源、ESP-Hosted、BLE 和 lwIP。静态 RAM 占用较大的缓冲区包括 CAN 诊断日志和 USB CAN 日志队列。验证范围为构建、打包和镜像检查。启动、Wi-Fi、CAN 与 OTA 仍需上板验证，运行时可通过 `/api/system/stats?section=memory` 查看内部 RAM 与 PSRAM 的剩余量。
+
+### 自行编译与首次刷写
+
+1. 安装 `arduino-cli`、Arduino-ESP32 **3.3.12** 和 Python 3，确保 `arduino-cli` 与 `python` 都能在 PowerShell 中运行。
+2. 在仓库目录运行 `powershell -ExecutionPolicy Bypass -File .\Compile-P4-Variants.ps1`。中英文和两种芯片版本的镜像会输出到 `Final-Build/`。
+3. 以板上 **ESP32-P4 芯片 Revision** 为准选择产物。芯片版本低于 v3.00 选 `REV1.X`，v3.00 及以上选 `REV3.X`。首次 USB 刷写使用对应的 `FULLFLASH.*.merged.bin`。以后在同一分区布局上进行网页 OTA 时使用对应的 `OTA.*.bin`。 [烧录说明](#95-烧录)
 
 ## 附录：快速参考
 
